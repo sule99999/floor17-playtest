@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>天国骰子 v0.2.0</title>
+<title>天国骰子 v0.3.0</title>
 <style>
   :root {
     --bg-cream: #FBF4E6;
@@ -12,7 +12,6 @@
     --card-border: #DFC8A2;
     --wood-dark: #472C18;
     --wood-mid: #5E3C22;
-    --wood-light: #784F2E;
     --wood-rail: #3B2312;
     --ink: #3E2614;
     --ink-soft: #7A5B40;
@@ -20,6 +19,10 @@
     --amber-2: #CC6B16;
     --sage-1: #67965F;
     --sage-2: #4B7445;
+    --green-frame: #3D9A50;
+    --green-glow: rgba(61, 154, 80, 0.45);
+    --red-frame: #D14A3E;
+    --red-glow: rgba(209, 74, 62, 0.42);
     --bust-bg: #F6E4E0;
     --bust-border: #C98C7E;
     --bust-ink: #8C3F31;
@@ -30,18 +33,10 @@
     --radius-md: 13px;
   }
 
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: radial-gradient(circle at 50% 0%, #FFF9EC 0%, var(--bg-cream) 45%, var(--bg-warm) 100%);
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -49,66 +44,44 @@
   }
 
   .app-shell {
-    position: relative;
-    width: 100%;
-    max-width: 440px;
-    height: 100%;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
+    position: relative; width: 100%; max-width: 440px; height: 100%; margin: 0 auto;
+    display: flex; flex-direction: column;
     padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
     gap: 8px;
   }
 
   .topbar {
-    position: relative;
-    z-index: 90;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-shrink: 0;
+    position: relative; z-index: 90; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; flex-shrink: 0;
   }
   .brand { display: flex; align-items: baseline; gap: 7px; }
   .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--wood-dark); }
   .version-badge {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink-soft);
-    background: rgba(255, 251, 242, 0.9);
-    border: 1px solid var(--card-border);
-    padding: 2px 7px;
-    border-radius: 999px;
+    font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    background: rgba(255, 251, 242, 0.9); border: 1px solid var(--card-border);
+    padding: 2px 7px; border-radius: 999px;
   }
   .top-actions { display: flex; gap: 6px; }
   .top-btn {
-    appearance: none;
-    border: 1.5px solid var(--card-border);
-    background: var(--card-bg);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(62, 38, 20, 0.08);
-    transition: transform 0.08s ease, background 0.12s ease;
+    appearance: none; border: 1.5px solid var(--card-border); background: var(--card-bg);
+    color: var(--ink); font-size: 13px; font-weight: 700; padding: 6px 12px;
+    border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(62, 38, 20, 0.08);
   }
   .top-btn:active { transform: scale(0.95); background: #F5E7CE; }
 
   .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
   .score-card {
-    position: relative;
-    background: var(--card-bg);
-    border: 1.5px solid var(--card-border);
-    border-radius: var(--radius-md);
-    padding: 8px 11px;
-    box-shadow: var(--shadow-soft);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    position: relative; background: var(--card-bg); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius-md); padding: 8px 11px; box-shadow: var(--shadow-soft);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .score-card.is-active {
+  .score-card.is-player.is-active {
     border-color: var(--amber-1);
-    box-shadow: 0 0 0 2px rgba(235, 145, 52, 0.22), var(--shadow-soft);
+    box-shadow: 0 0 0 2.5px rgba(235, 145, 52, 0.28), var(--shadow-soft);
+  }
+  .score-card.is-ai.is-active {
+    border-color: #C46B60;
+    box-shadow: 0 0 0 2.5px rgba(196, 107, 96, 0.25), var(--shadow-soft);
   }
   .score-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
   .score-name { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
@@ -116,33 +89,27 @@
     font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
     background: #FDE9C8; color: #9A4E0B; opacity: 0; transition: opacity 0.16s ease;
   }
+  .score-card.is-ai .turn-pill { background: #F7DFDC; color: #9B3F36; }
   .score-card.is-active .turn-pill { opacity: 1; }
   .score-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
   .score-val { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--wood-dark); line-height: 1.1; }
   .score-target { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
   .score-bar { margin-top: 5px; height: 5px; border-radius: 999px; background: #EADAC0; overflow: hidden; }
   .score-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--amber-1), var(--amber-2)); transition: width 0.28s ease; }
-  .score-card.is-ai .score-bar-fill { background: linear-gradient(90deg, #9C7E63, #74583F); }
+  .score-card.is-ai .score-bar-fill { background: linear-gradient(90deg, #C97A70, #A45349); }
 
   .turn-panel {
-    position: relative;
-    background: var(--card-bg);
-    border: 1.5px solid var(--card-border);
-    border-radius: var(--radius-md);
-    padding: 9px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-shrink: 0;
+    position: relative; background: var(--card-bg); border: 1.5px solid var(--card-border);
+    border-radius: var(--radius-md); padding: 9px 12px; display: flex;
+    align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
     box-shadow: var(--shadow-soft);
   }
   .turn-left { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
   .turn-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
   .turn-total { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--wood-dark); line-height: 1.15; }
   .turn-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 0; }
-  .selection-live { font-size: 13.5px; font-weight: 800; color: #9C4E0A; font-variant-numeric: tabular-nums; line-height: 1.25; }
-  .selection-live.is-invalid { color: var(--bust-ink); font-size: 12px; }
+  .selection-live { font-size: 13.5px; font-weight: 800; color: #2D7D3E; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .selection-live.is-invalid { color: var(--red-frame); font-size: 12px; }
   .selection-live.is-idle { color: var(--ink-soft); font-weight: 700; font-size: 12.5px; }
   .hot-badge {
     display: inline-block; font-size: 10.5px; font-weight: 800; color: #7D3F00;
@@ -152,11 +119,8 @@
   .hot-badge[hidden] { display: none; }
 
   .kept-section {
-    background: rgba(94, 60, 34, 0.1);
-    border: 1.5px solid rgba(120, 79, 46, 0.25);
-    border-radius: var(--radius-md);
-    padding: 7px 10px;
-    flex-shrink: 0;
+    background: rgba(94, 60, 34, 0.1); border: 1.5px solid rgba(120, 79, 46, 0.25);
+    border-radius: var(--radius-md); padding: 7px 10px; flex-shrink: 0;
   }
   .kept-header { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
   .kept-row { display: flex; align-items: center; gap: 7px; min-height: 36px; }
@@ -164,25 +128,18 @@
   .mini-die {
     width: 34px; height: 34px; border-radius: 8px;
     background: linear-gradient(155deg, var(--die-ivory-1) 0%, var(--die-ivory-2) 100%);
-    border: 1.5px solid #CBB692;
-    box-shadow: 0 2px 4px rgba(59, 35, 18, 0.18), inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1.5px solid #CBB692; box-shadow: 0 2px 4px rgba(59, 35, 18, 0.18), inset 0 1px 0 rgba(255,255,255,0.8);
     display: grid; place-items: center;
   }
   .mini-die svg { width: 26px; height: 26px; display: block; }
 
   .tray-wrap {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 170px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    position: relative; flex: 1 1 auto; min-height: 170px;
+    display: flex; flex-direction: column; justify-content: center;
     background:
       radial-gradient(ellipse at 50% 35%, rgba(138, 92, 54, 0.45) 0%, rgba(71, 44, 24, 0.94) 100%),
       repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 2px, transparent 2px, transparent 10px);
-    border: 4px solid var(--wood-rail);
-    border-radius: 22px;
-    padding: 14px 14px 12px;
+    border: 4px solid var(--wood-rail); border-radius: 22px; padding: 14px 14px 12px;
     box-shadow: inset 0 6px 18px rgba(24, 12, 4, 0.55), 0 6px 18px rgba(62, 38, 20, 0.18);
   }
   .tray-status {
@@ -190,71 +147,91 @@
     margin-bottom: 10px; min-height: 20px; text-shadow: 0 1px 2px rgba(28, 14, 5, 0.55);
   }
   .dice-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    justify-items: center;
-    align-items: center;
-    max-width: 288px;
-    width: 100%;
-    margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px; justify-items: center; align-items: center;
+    max-width: 288px; width: 100%; margin: 0 auto;
+  }
+  .dice-grid[hidden] { display: none; }
+
+  /* Player Throw-Start Button inside tray */
+  .throw-start-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 18px 8px;
+  }
+  .throw-start-wrap[hidden] { display: none; }
+  .btn-throw-start {
+    appearance: none; border: 2px solid #FFD886;
+    background: linear-gradient(180deg, #F09B38 0%, #CC6A14 100%);
+    color: #FFFDF8; font-size: 20px; font-weight: 900; letter-spacing: 1px;
+    padding: 15px 44px; border-radius: 18px; cursor: pointer;
+    box-shadow: 0 6px 0 #8F470A, 0 12px 24px rgba(24, 12, 4, 0.44);
+    touch-action: manipulation;
+  }
+  .btn-throw-start:active { transform: translateY(2px); }
+
+  /* Floating score popups (+100, +50, 三个 4 +400) */
+  .float-layer {
+    position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 30;
+  }
+  .score-float {
+    position: absolute; transform: translate(-50%, 0);
+    font-size: 16px; font-weight: 900; white-space: nowrap;
+    padding: 3px 10px; border-radius: 999px;
+    color: #FFFDF8; background: rgba(45, 134, 65, 0.95);
+    border: 1.5px solid #A4E8B2;
+    box-shadow: 0 4px 12px rgba(18, 48, 24, 0.4);
+    animation: floatUp 0.92s ease-out forwards;
+  }
+  .score-float.is-combo {
+    font-size: 17px; padding: 4px 13px;
+    background: linear-gradient(180deg, #3FA856 0%, #26783A 100%);
+  }
+  .score-float.is-ai {
+    background: rgba(168, 92, 82, 0.94); border-color: #F2BEB7;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
+    18% { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+    80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -38px) scale(0.96); }
   }
 
   .die-btn {
-    position: relative;
-    appearance: none;
-    width: 72px;
-    height: 72px;
-    padding: 0;
-    border-radius: 16px;
-    border: 2.5px solid #D3BE9B;
+    position: relative; appearance: none; width: 72px; height: 72px; padding: 0;
+    border-radius: 16px; border: 2.5px solid #D3BE9B;
     background: linear-gradient(155deg, var(--die-ivory-1) 0%, var(--die-ivory-2) 100%);
-    box-shadow:
-      0 6px 0 #B59C76,
-      0 10px 18px rgba(24, 12, 4, 0.42),
-      inset 0 2px 1px rgba(255, 255, 255, 0.9);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+    box-shadow: 0 6px 0 #B59C76, 0 10px 18px rgba(24, 12, 4, 0.42), inset 0 2px 1px rgba(255, 255, 255, 0.9);
+    display: grid; place-items: center; cursor: pointer;
     transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.12s ease, opacity 0.14s ease;
     touch-action: manipulation;
   }
   .die-btn svg { width: 54px; height: 54px; display: block; pointer-events: none; }
   .die-btn:active:not(:disabled) { transform: translateY(2px) scale(0.97); }
 
-  /* v0.2.0: Scorable glow & non-scorable gentle dim */
-  .die-btn.is-scorable:not(.is-selected) {
+  /* Scorable glow & non-scorable dim (v0.2.0 preserved) */
+  .die-btn.is-scorable:not(.is-selected-green):not(.is-selected-red) {
     border-color: #F0C45A;
-    box-shadow:
-      0 0 0 2px rgba(245, 195, 75, 0.34),
-      0 0 14px rgba(255, 212, 102, 0.52),
-      0 6px 0 #B99754,
-      0 10px 18px rgba(24, 12, 4, 0.42),
-      inset 0 2px 1px rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 2px rgba(245, 195, 75, 0.34), 0 0 14px rgba(255, 212, 102, 0.52), 0 6px 0 #B99754, 0 10px 18px rgba(24, 12, 4, 0.42), inset 0 2px 1px rgba(255, 255, 255, 0.95);
   }
-  .die-btn.is-non-scorable:not(.is-selected) {
-    opacity: 0.48;
-    filter: saturate(0.55) brightness(0.92);
-    box-shadow:
-      0 4px 0 #8E7858,
-      0 6px 10px rgba(24, 12, 4, 0.28);
+  .die-btn.is-non-scorable:not(.is-selected-green):not(.is-selected-red) {
+    opacity: 0.48; filter: saturate(0.55) brightness(0.92);
+    box-shadow: 0 4px 0 #8E7858, 0 6px 10px rgba(24, 12, 4, 0.28);
   }
 
-  .die-btn.is-selected {
-    transform: translateY(-6px);
-    opacity: 1;
-    filter: none;
-    border-color: var(--gold);
-    box-shadow:
-      0 0 0 3px rgba(245, 195, 75, 0.55),
-      0 10px 0 #C4932A,
-      0 14px 22px rgba(24, 12, 4, 0.48),
-      inset 0 2px 1px rgba(255, 255, 255, 0.95);
+  /* v0.3.0: Green frame (valid scoring die/combo) & Red frame (cannot score on its own yet) */
+  .die-btn.is-selected-green {
+    transform: translateY(-6px); opacity: 1; filter: none;
+    border-color: var(--green-frame);
+    box-shadow: 0 0 0 3.5px var(--green-glow), 0 10px 0 #2B7A3B, 0 14px 22px rgba(18, 48, 24, 0.48), inset 0 2px 1px rgba(255, 255, 255, 0.95);
+  }
+  .die-btn.is-selected-red {
+    transform: translateY(-4px); opacity: 1; filter: none;
+    border-color: var(--red-frame);
+    box-shadow: 0 0 0 3.5px var(--red-glow), 0 8px 0 #9E342A, 0 12px 18px rgba(58, 16, 12, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.95);
   }
   .die-btn.is-ai-selected {
-    transform: translateY(-5px);
-    border-color: #E5B976;
-    box-shadow: 0 0 0 3px rgba(229, 185, 118, 0.45), 0 8px 0 #9E7740, 0 12px 18px rgba(24, 12, 4, 0.42);
+    transform: translateY(-5px); border-color: #D47A70;
+    box-shadow: 0 0 0 3px rgba(212, 122, 112, 0.48), 0 8px 0 #8E443C, 0 12px 18px rgba(24, 12, 4, 0.42);
   }
   .die-btn.is-rolling { animation: dieTumble 0.16s infinite alternate ease-in-out; }
   .die-btn.is-bust { opacity: 0.72; filter: saturate(0.7); }
@@ -264,16 +241,9 @@
   }
 
   .bust-banner {
-    margin-top: 12px;
-    background: var(--bust-bg);
-    border: 1.5px solid var(--bust-border);
-    color: var(--bust-ink);
-    border-radius: 12px;
-    padding: 9px 12px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 800;
-    box-shadow: 0 4px 12px rgba(34, 16, 8, 0.25);
+    margin-top: 12px; background: var(--bust-bg); border: 1.5px solid var(--bust-border);
+    color: var(--bust-ink); border-radius: 12px; padding: 9px 12px; text-align: center;
+    font-size: 13px; font-weight: 800; box-shadow: 0 4px 12px rgba(34, 16, 8, 0.25);
   }
   .bust-banner[hidden] { display: none; }
 
@@ -293,6 +263,41 @@
     box-shadow: 0 0 0 2px rgba(245, 195, 75, 0.55), 0 4px 0 #9D530B;
   }
   .cta-bank { background: linear-gradient(180deg, var(--sage-1) 0%, var(--sage-2) 100%); }
+
+  /* Large Centered Turn-Change Overlay (我方回合 / 对方回合) */
+  .turn-banner-overlay {
+    position: fixed; inset: 0; z-index: 95;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(34, 19, 9, 0.28);
+    opacity: 1; transition: opacity 0.22s ease;
+    pointer-events: auto;
+  }
+  .turn-banner-overlay.is-fading {
+    opacity: 0; pointer-events: none;
+  }
+  .turn-banner-overlay[hidden] { display: none; pointer-events: none; }
+  .turn-banner-text {
+    font-size: 40px; font-weight: 900; letter-spacing: 3px;
+    padding: 14px 32px; border-radius: 20px;
+    box-shadow: 0 12px 32px rgba(24, 12, 4, 0.42);
+    border: 2.5px solid rgba(255, 255, 255, 0.72);
+    text-shadow: 0 2px 6px rgba(24, 12, 4, 0.35);
+    animation: turnPop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .turn-banner-text.is-player {
+    color: #FFFDF6;
+    background: linear-gradient(180deg, #EDA035 0%, #C86C14 100%);
+    border-color: #FFE49E;
+  }
+  .turn-banner-text.is-ai {
+    color: #FFF8F7;
+    background: linear-gradient(180deg, #C76A60 0%, #964138 100%);
+    border-color: #F2C0B9;
+  }
+  @keyframes turnPop {
+    0% { transform: scale(0.84); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
 
   .first-tip {
     position: fixed; left: 50%; top: 56px; transform: translateX(-50%);
@@ -316,7 +321,7 @@
   }
   .toast[hidden] { display: none; }
 
-  /* Tutorial Spotlight Layer */
+  /* Tutorial Spotlight + Pointing Hand Cursor */
   .tut-layer { position: static; pointer-events: none; }
   .tut-layer[hidden] { display: none !important; }
   .tut-strip { position: fixed; z-index: 80; pointer-events: auto; background: transparent; }
@@ -327,6 +332,15 @@
   }
   .tut-spotlight.is-nudge { animation: tutNudge 0.32s ease; }
   @keyframes tutNudge { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.04); } }
+  .tut-hand {
+    position: fixed; z-index: 83; width: 34px; height: 34px;
+    pointer-events: none; filter: drop-shadow(0 3px 6px rgba(24, 12, 4, 0.5));
+    animation: handBob 0.8s infinite ease-in-out;
+  }
+  @keyframes handBob {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-3px, 5px); }
+  }
   .tut-bar {
     position: fixed; left: 50%; transform: translateX(-50%); z-index: 82;
     width: min(392px, calc(100vw - 20px));
@@ -342,7 +356,7 @@
     padding: 5px 11px; border-radius: 999px; cursor: pointer;
   }
 
-  /* Modals (z-index 100: above tutorial!) */
+  /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 100; background: rgba(32, 18, 8, 0.6);
     display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -362,31 +376,15 @@
     border-radius: 999px; cursor: pointer;
   }
 
-  /* One-line Goal Banner (Scoring Page & Rules Panel) */
   .goal-banner {
     background: linear-gradient(180deg, #FFF5DF 0%, #FBE9C6 100%);
-    border: 1.5px solid #E2B35A;
-    border-radius: 12px;
-    padding: 9px 11px;
-    font-size: 12.5px;
-    font-weight: 800;
-    line-height: 1.45;
-    color: var(--wood-dark);
-    margin-bottom: 10px;
+    border: 1.5px solid #E2B35A; border-radius: 12px; padding: 9px 11px;
+    font-size: 12.5px; font-weight: 800; line-height: 1.45; color: var(--wood-dark); margin-bottom: 10px;
   }
 
-  /* Illustrated Scoring Page */
   .illus-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-  .illus-row {
-    background: #F9F1E2;
-    border: 1.5px solid #E4CFA9;
-    border-radius: 14px;
-    padding: 9px 11px;
-  }
-  .illus-row-head {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 7px;
-  }
+  .illus-row { background: #F9F1E2; border: 1.5px solid #E4CFA9; border-radius: 14px; padding: 9px 11px; }
+  .illus-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
   .illus-row-title { font-size: 13px; font-weight: 900; color: var(--wood-dark); }
   .illus-row-note { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
   .illus-examples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -395,22 +393,15 @@
   .card-die {
     width: 26px; height: 26px; border-radius: 6px;
     background: linear-gradient(155deg, var(--die-ivory-1) 0%, var(--die-ivory-2) 100%);
-    border: 1.5px solid #CBB692;
-    box-shadow: 0 1.5px 3px rgba(59, 35, 18, 0.16);
+    border: 1.5px solid #CBB692; box-shadow: 0 1.5px 3px rgba(59, 35, 18, 0.16);
     display: grid; place-items: center;
   }
   .card-die svg { width: 20px; height: 20px; display: block; }
-  .card-die.is-dim {
-    width: 21px; height: 21px; border-radius: 5px;
-    opacity: 0.45; filter: saturate(0.5);
-  }
+  .card-die.is-dim { width: 21px; height: 21px; border-radius: 5px; opacity: 0.45; filter: saturate(0.5); }
   .card-die.is-dim svg { width: 16px; height: 16px; }
   .illus-pts { font-size: 13px; font-weight: 900; color: #9C4E0A; font-variant-numeric: tabular-nums; }
   .illus-pts.is-zero { font-size: 11.5px; color: var(--ink-soft); font-weight: 700; }
-  .illus-dim-strip {
-    margin-top: 6px; padding-top: 6px; border-top: 1px dashed #DFC9A4;
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  }
+  .illus-dim-strip { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #DFC9A4; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .illus-straights { display: flex; flex-direction: column; gap: 6px; }
   .illus-straight-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .illus-actions { display: flex; gap: 8px; }
@@ -445,8 +436,9 @@
 
   .result-card { text-align: center; padding: 22px 18px; }
   .result-kicker { font-size: 12px; font-weight: 800; color: var(--ink-soft); letter-spacing: 1px; margin-bottom: 4px; }
-  .result-title { font-size: 26px; font-weight: 900; color: var(--wood-dark); margin: 0 0 8px; }
-  .result-scores { display: flex; justify-content: center; gap: 18px; margin: 14px 0 18px; padding: 12px; background: #F7ECDA; border-radius: 14px; }
+  .result-title { font-size: 25px; font-weight: 900; color: var(--wood-dark); margin: 0 0 6px; }
+  .result-sub { font-size: 13px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.45; }
+  .result-scores { display: flex; justify-content: center; gap: 18px; margin: 10px 0 16px; padding: 12px; background: #F7ECDA; border-radius: 14px; }
   .result-side-label { font-size: 12px; color: var(--ink-soft); font-weight: 700; }
   .result-side-val { font-size: 22px; font-weight: 900; color: var(--wood-dark); }
 
@@ -473,6 +465,7 @@
     .illus-row { padding: 7px 9px; }
     .card-die { width: 23px; height: 23px; }
     .card-die svg { width: 18px; height: 18px; }
+    .turn-banner-text { font-size: 34px; padding: 12px 26px; }
   }
 </style>
 </head>
@@ -481,7 +474,7 @@
   <header class="topbar" id="topbar">
     <div class="brand">
       <span class="brand-title">天国骰子</span>
-      <span class="version-badge" id="version-badge">v0.2.0</span>
+      <span class="version-badge" id="version-badge">v0.3.0</span>
     </div>
     <div class="top-actions">
       <button type="button" class="top-btn" id="btn-rules">规则</button>
@@ -492,8 +485,8 @@
   <section class="scoreboard" aria-label="双方总分">
     <div class="score-card is-player" id="card-player">
       <div class="score-head">
-        <span class="score-name">你的总分</span>
-        <span class="turn-pill" id="pill-player">你的回合</span>
+        <span class="score-name">我方总分</span>
+        <span class="turn-pill" id="pill-player">我方回合</span>
       </div>
       <div class="score-val-row">
         <span class="score-val" id="score-player">0</span>
@@ -503,8 +496,8 @@
     </div>
     <div class="score-card is-ai" id="card-ai">
       <div class="score-head">
-        <span class="score-name">对手总分</span>
-        <span class="turn-pill" id="pill-ai">对手回合</span>
+        <span class="score-name">对方总分</span>
+        <span class="turn-pill" id="pill-ai">对方回合</span>
       </div>
       <div class="score-val-row">
         <span class="score-val" id="score-ai">0</span>
@@ -516,7 +509,7 @@
 
   <section class="turn-panel" id="turn-score-panel" aria-live="polite">
     <div class="turn-left">
-      <span class="turn-label" id="turn-owner-label">你本回合暂存分</span>
+      <span class="turn-label" id="turn-owner-label">我方本回合暂存分</span>
       <span class="turn-total" id="turn-score-val">0 分</span>
     </div>
     <div class="turn-right">
@@ -536,7 +529,11 @@
   </section>
 
   <main class="tray-wrap" id="dice-tray">
-    <div class="tray-status" id="tray-status">正在投掷骰子…</div>
+    <div class="float-layer" id="float-layer"></div>
+    <div class="tray-status" id="tray-status">点击下方按钮投掷骰子</div>
+    <div class="throw-start-wrap" id="throw-start-wrap" hidden>
+      <button type="button" class="btn-throw-start" id="btn-throw-start">扔骰子</button>
+    </div>
     <div class="dice-grid" id="dice-grid"></div>
     <div class="bust-banner" id="bust-banner" hidden>没有可得分的骰子，本回合分数清零</div>
   </main>
@@ -545,6 +542,11 @@
     <button type="button" class="cta-btn cta-roll" id="btn-roll" disabled>继续扔</button>
     <button type="button" class="cta-btn cta-bank" id="btn-bank" disabled>收手存分</button>
   </footer>
+</div>
+
+<!-- Large Centered Turn-Change Cue (我方回合 / 对方回合) -->
+<div class="turn-banner-overlay" id="turn-banner-overlay" hidden aria-live="assertive">
+  <div class="turn-banner-text is-player" id="turn-banner-text">我方回合</div>
 </div>
 
 <!-- First-appearance non-blocking tip -->
@@ -559,20 +561,25 @@
 <!-- Toast -->
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
-<!-- Interactive Tutorial Spotlight Layer -->
+<!-- Interactive Tutorial Spotlight + Pointing Hand Layer -->
 <div class="tut-layer" id="tut-layer" hidden aria-live="polite">
   <div class="tut-strip" id="tut-top"></div>
   <div class="tut-strip" id="tut-bottom"></div>
   <div class="tut-strip" id="tut-left"></div>
   <div class="tut-strip" id="tut-right"></div>
   <div class="tut-spotlight" id="tut-spotlight"></div>
+  <div class="tut-hand" id="tut-hand" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="34" height="34">
+      <path d="M24 8c-3.3 0-6 2.7-6 6v19l-4.2-3.4c-2.5-2-6.1-1.6-8.1.9-1.9 2.4-1.6 5.9.7 7.9L19.5 50c3.1 2.8 7.1 4.3 11.3 4.3h8.7c8.5 0 15.5-7 15.5-15.5V27c0-3-2.4-5.4-5.4-5.4-1.2 0-2.3.4-3.2 1.1-.7-2.4-2.9-4.1-5.5-4.1-1.3 0-2.5.4-3.5 1.2-.8-2.3-3-3.9-5.5-3.9-1.1 0-2.1.3-3 .9V14c0-3.3-2.7-6-6-6z" fill="#FFFDF6" stroke="#472C18" stroke-width="3.5" stroke-linejoin="round"/>
+    </svg>
+  </div>
   <div class="tut-bar" id="tut-bar">
     <span class="tut-text" id="tut-text"></span>
     <button type="button" class="tut-skip" id="tut-skip">跳过</button>
   </div>
 </div>
 
-<!-- Illustrated Scoring Card Modal (shown before tutorial & reachable from Rules) -->
+<!-- Illustrated Scoring Card Modal -->
 <div class="modal-backdrop" id="scoring-card-modal" hidden role="dialog" aria-modal="true" aria-labelledby="scoring-card-title">
   <div class="modal-card">
     <div class="modal-head">
@@ -671,13 +678,14 @@
   <div class="modal-card result-card">
     <div class="result-kicker" id="result-kicker">对局结束</div>
     <h2 class="result-title" id="result-title">你赢得了本局</h2>
+    <p class="result-sub" id="result-sub" hidden></p>
     <div class="result-scores">
       <div>
-        <div class="result-side-label">你的总分</div>
+        <div class="result-side-label">我方总分</div>
         <div class="result-side-val" id="result-player">0</div>
       </div>
       <div>
-        <div class="result-side-label">对手总分</div>
+        <div class="result-side-label">对方总分</div>
         <div class="result-side-val" id="result-ai">0</div>
       </div>
     </div>
@@ -689,11 +697,12 @@
 // Pure Farkle (KCD rules) engine — shared between unit tests and standalone index.html
 const CONFIG = {
   appName: "天国骰子",
-  version: "0.2.0",
+  version: "0.3.0",
   diceCount: 6,
   targetScores: {
     standard: 4000,
     short: 2000,
+    tutorial: 4000,
   },
   defaultMode: "standard",
   defaultScorableHint: true,
@@ -726,15 +735,18 @@ const CONFIG = {
       4: 180,
       5: 250,
     },
-    thinkDelayMs: 520,
-    selectDelayMs: 600,
-    decideDelayMs: 600,
+    thinkDelayMs: 900,
+    perDieSelectMs: 260,
+    afterSelectPauseMs: 800,
+    decideDelayMs: 800,
   },
   timing: {
-    rollDurationMs: 660,
+    rollDurationMs: 650,
     rollTickMs: 75,
+    turnBannerMs: 1000,
     bustHoldMs: 1350,
     toastMs: 2200,
+    floatMs: 950,
   },
   storageKeys: {
     tutorialDone: "dice-proto.tutorial.done.v1",
@@ -863,39 +875,10 @@ function scoreSelection(dice) {
 }
 
 /**
- * Format live selection text with combo names, or a brief explanation if invalid.
- * Examples:
- *  - [4,4,4] -> "三个 4：400 分"
- *  - [1,5] -> "1 + 5：150 分"
- *  - [1,2,3,4,5] -> "顺子 1–5：500 分"
- *  - [1,1,1,5] -> "三个 1 + 5：1050 分"
- *  - [2] or [1,2] -> "2 不能单独得分，要凑三个"
- */
-function formatSelectionSummary(dice) {
-  if (!Array.isArray(dice) || dice.length === 0) {
-    return { valid: false, score: 0, text: "所选可得 0 分" };
-  }
-  const res = scoreSelection(dice);
-  if (res.valid) {
-    return {
-      valid: true,
-      score: res.score,
-      text: `${res.combos.join(" + ")}：${res.score} 分`,
-    };
-  }
-  return {
-    valid: false,
-    score: 0,
-    text: explainInvalidSelection(dice),
-  };
-}
-
-/**
- * Briefly explain why a non-empty selection cannot score.
+ * Briefly explain why a non-empty selection cannot score yet.
  */
 function explainInvalidSelection(dice) {
   if (!Array.isArray(dice) || dice.length === 0) return "点选可得分的骰子";
-  // Find the largest valid subset (by dice count, then score) to identify leftover non-scoring faces
   const validSubs = getAllValidSelections(dice);
   let usedSet = new Set();
   if (validSubs.length > 0) {
@@ -910,18 +893,79 @@ function explainInvalidSelection(dice) {
   }
   badFaces.sort((a, b) => a - b);
   if (badFaces.length === 1) {
-    return `${badFaces[0]} 不能单独得分，要凑三个`;
+    return `${badFaces[0]} 要凑三个才算分`;
   }
   if (badFaces.length > 1) {
-    return `${badFaces.join("、")} 不能单独得分，要凑三个或顺子`;
+    return `${badFaces.join("、")} 要凑三个或顺子才算分`;
   }
   return "所选含无法得分的骰子";
 }
 
+function formatSelectionSummary(dice) {
+  if (!Array.isArray(dice) || dice.length === 0) {
+    return { valid: false, score: 0, text: "所选可得 0 分", combos: [] };
+  }
+  const res = scoreSelection(dice);
+  if (res.valid) {
+    return {
+      valid: true,
+      score: res.score,
+      combos: res.combos,
+      text: `${res.combos.join(" + ")}：${res.score} 分`,
+    };
+  }
+  return {
+    valid: false,
+    score: 0,
+    combos: [],
+    text: explainInvalidSelection(dice),
+  };
+}
+
 /**
- * Returns true if the throw contains at least one valid scoring subset.
- * False means BUST.
+ * Classify each selected die index in currentDice as GREEN (part of a valid scoring combo)
+ * or RED (cannot score on its own yet).
  */
+function classifySelectedDice(currentDice, selectedIndices) {
+  const selArr = [...selectedIndices].filter((i) => i >= 0 && i < currentDice.length).sort((a, b) => a - b);
+  if (selArr.length === 0) {
+    return { valid: false, score: 0, combos: [], greenIndices: [], redIndices: [], text: "所选可得 0 分" };
+  }
+  const selFaces = selArr.map((i) => currentDice[i]);
+  const full = scoreSelection(selFaces);
+  if (full.valid) {
+    return {
+      valid: true,
+      score: full.score,
+      combos: full.combos,
+      greenIndices: selArr,
+      redIndices: [],
+      text: `${full.combos.join(" + ")}：${full.score} 分`,
+    };
+  }
+  // Find largest valid subset within the selected dice so valid singles/combos stay green while incomplete dice are red
+  const validSubs = getAllValidSelections(selFaces);
+  const localGreen = new Set();
+  if (validSubs.length > 0) {
+    validSubs.sort((a, b) => (b.indices.length - a.indices.length) || (b.score - a.score));
+    for (const li of validSubs[0].indices) localGreen.add(li);
+  }
+  const greenIndices = [];
+  const redIndices = [];
+  selArr.forEach((origIdx, li) => {
+    if (localGreen.has(li)) greenIndices.push(origIdx);
+    else redIndices.push(origIdx);
+  });
+  return {
+    valid: false,
+    score: 0,
+    combos: [],
+    greenIndices,
+    redIndices,
+    text: explainInvalidSelection(selFaces),
+  };
+}
+
 function hasScoringCombination(dice) {
   if (!Array.isArray(dice) || dice.length === 0) return false;
   const c = [0, 0, 0, 0, 0, 0, 0];
@@ -937,9 +981,6 @@ function hasScoringCombination(dice) {
   return false;
 }
 
-/**
- * Enumerate all non-empty valid scoring subsets (by index array) of the current throw.
- */
 function getAllValidSelections(dice) {
   const n = dice.length;
   const results = [];
@@ -961,10 +1002,6 @@ function getAllValidSelections(dice) {
   return results;
 }
 
-/**
- * Return sorted indices of dice that can belong to at least one valid scoring set in this throw.
- * Used to gently glow scorable dice and dim non-scoring dice for beginners.
- */
 function getScorableIndices(dice) {
   const valid = getAllValidSelections(dice);
   const scorable = new Set();
@@ -974,10 +1011,6 @@ function getScorableIndices(dice) {
   return [...scorable].sort((a, b) => a - b);
 }
 
-/**
- * Simple KCD-style AI decision.
- * Returns { indices, score, combos, action: "bank" | "roll", isHotDice } or null on bust.
- */
 function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   const valid = getAllValidSelections(dice);
   if (valid.length === 0) return null;
@@ -1005,10 +1038,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     const rem = n - cand.indices.length;
     const bonus = CONFIG.ai.keepDieBonus[rem] ?? 0;
     const value = cand.score + bonus;
-    if (
-      value > bestValue ||
-      (value === bestValue && cand.score > chosen.score)
-    ) {
+    if (value > bestValue || (value === bestValue && cand.score > chosen.score)) {
       bestValue = value;
       chosen = cand;
     }
@@ -1023,9 +1053,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     action = "roll";
   } else {
     const threshold = CONFIG.ai.bankThresholds[remaining] ?? 600;
-    if (newTurnScore >= threshold) {
-      action = "bank";
-    }
+    if (newTurnScore >= threshold) action = "bank";
   }
 
   return {
@@ -1039,58 +1067,126 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
 
 (function () {
-  // ---------- WebAudio Soft Dice Sound Synth ----------
+  // ---------- iOS Safari Bulletproof WebAudio Unlock & Synth ----------
   let audioCtx = null;
+  let audioUnlocked = false;
   let soundEnabled = true;
 
-  function ensureAudio() {
+  function unlockAudioSync() {
     if (!soundEnabled) return null;
     try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
       if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
+        audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (audioCtx.state !== "running") {
+        // Call resume synchronously inside touchend/click gesture (never after await)
+        audioCtx.resume();
+      }
+      if (!audioUnlocked) {
+        const silent = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = silent;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      }
       return audioCtx;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 
-  function playWoodClick(freq, gainVal, delaySec, durSec) {
-    const ctx = ensureAudio();
+  // Unlock synchronously on touchend & click (capture phase), plus resume on visibilitychange
+  window.addEventListener("touchend", unlockAudioSync, { capture: true, passive: true });
+  window.addEventListener("click", unlockAudioSync, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && soundEnabled && audioCtx && audioCtx.state !== "running") {
+      try { audioCtx.resume(); } catch {}
+    }
+  });
+
+  function playTone(type, freqStart, freqEnd, gainVal, delaySec, durSec) {
+    if (!soundEnabled) return;
+    const ctx = unlockAudioSync();
     if (!ctx) return;
-    const now = ctx.currentTime + (delaySec || 0);
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.42), now + durSec);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + durSec + 0.01);
+    try {
+      const now = ctx.currentTime + (delaySec || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd && freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(60, freqEnd), now + durSec);
+      }
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durSec + 0.015);
+    } catch {}
   }
 
   function sfxRoll() {
-    [0, 0.09, 0.19, 0.31, 0.44, 0.56].forEach((d, idx) => playWoodClick(340 + (idx % 3) * 75, 0.075, d, 0.055));
+    // Multi-tap wooden dice clatter
+    const taps = [
+      [0.00, 360, 0.075], [0.07, 470, 0.065], [0.15, 310, 0.08],
+      [0.24, 520, 0.07],  [0.34, 390, 0.075], [0.46, 440, 0.06], [0.56, 330, 0.055],
+    ];
+    taps.forEach(([d, f, g]) => playTone("triangle", f, f * 0.45, g, d, 0.055));
   }
-  function sfxSelect(on) { playWoodClick(on ? 620 : 410, 0.08, 0, 0.05); }
-  function sfxBank() { playWoodClick(523.25, 0.09, 0, 0.13); playWoodClick(659.25, 0.09, 0.09, 0.18); }
-  function sfxHotDice() { playWoodClick(523.25, 0.085, 0, 0.12); playWoodClick(659.25, 0.085, 0.08, 0.12); playWoodClick(783.99, 0.095, 0.16, 0.22); }
-  function sfxBust() { playWoodClick(210, 0.085, 0, 0.16); playWoodClick(155, 0.07, 0.11, 0.22); }
-  function sfxWin(playerWon) {
-    if (playerWon) {
-      playWoodClick(523.25, 0.09, 0, 0.14);
-      playWoodClick(659.25, 0.09, 0.1, 0.14);
-      playWoodClick(783.99, 0.1, 0.2, 0.26);
+  function sfxScore(isCombo) {
+    if (isCombo) {
+      playTone("sine", 587.33, 620, 0.09, 0, 0.11);
+      playTone("sine", 783.99, 820, 0.1, 0.07, 0.16);
+      playTone("triangle", 1046.5, 1060, 0.08, 0.14, 0.22);
     } else {
-      playWoodClick(330, 0.075, 0, 0.16);
-      playWoodClick(262, 0.075, 0.14, 0.24);
+      playTone("sine", 659.25, 783.99, 0.09, 0, 0.12);
     }
   }
-  window.addEventListener("pointerdown", () => { ensureAudio(); }, { passive: true });
+  function sfxError() {
+    playTone("sine", 240, 175, 0.075, 0, 0.11);
+  }
+  function sfxDeselect() {
+    playTone("triangle", 390, 290, 0.055, 0, 0.05);
+  }
+  function sfxBank() {
+    playTone("triangle", 523.25, 523.25, 0.095, 0, 0.13);
+    playTone("triangle", 659.25, 659.25, 0.095, 0.09, 0.15);
+    playTone("sine", 783.99, 783.99, 0.09, 0.18, 0.22);
+  }
+  function sfxHotDice() {
+    playTone("triangle", 523.25, 523.25, 0.09, 0, 0.11);
+    playTone("triangle", 659.25, 659.25, 0.09, 0.08, 0.11);
+    playTone("triangle", 783.99, 783.99, 0.1, 0.16, 0.14);
+    playTone("sine", 1046.5, 1046.5, 0.1, 0.24, 0.24);
+  }
+  function sfxBust() {
+    playTone("triangle", 220, 145, 0.09, 0, 0.18);
+    playTone("sine", 155, 105, 0.08, 0.13, 0.26);
+  }
+  function sfxTurnChange(isPlayer) {
+    if (isPlayer) {
+      playTone("triangle", 440, 440, 0.08, 0, 0.1);
+      playTone("sine", 587.33, 587.33, 0.09, 0.08, 0.16);
+    } else {
+      playTone("triangle", 392, 340, 0.075, 0, 0.14);
+    }
+  }
+  function sfxWin(playerWon) {
+    if (playerWon) {
+      playTone("triangle", 523.25, 523.25, 0.1, 0, 0.14);
+      playTone("triangle", 659.25, 659.25, 0.1, 0.1, 0.14);
+      playTone("triangle", 783.99, 783.99, 0.1, 0.2, 0.16);
+      playTone("sine", 1046.5, 1046.5, 0.11, 0.3, 0.32);
+    } else {
+      playTone("triangle", 349.23, 330, 0.08, 0, 0.18);
+      playTone("triangle", 293.66, 261.63, 0.08, 0.16, 0.28);
+    }
+  }
 
   // ---------- Pure SVG Die Faces (Zero Emoji) ----------
   const PIP_COORDS = {
@@ -1101,7 +1197,6 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
     6: [[26, 23], [74, 23], [26, 50], [74, 50], [26, 77], [74, 77]],
   };
-
   function dieSvg(face) {
     const coords = PIP_COORDS[face] || PIP_COORDS[1];
     const r = face === 1 ? 12 : 9.2;
@@ -1109,11 +1204,8 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     const circles = coords.map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" />`).join("");
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${circles}</svg>`;
   }
-
   function cardDieHtml(faces, dim = false) {
-    return faces
-      .map((f) => `<span class="card-die${dim ? " is-dim" : ""}" aria-label="${f}点">${dieSvg(f)}</span>`)
-      .join("");
+    return faces.map((f) => `<span class="card-die${dim ? " is-dim" : ""}" aria-label="${f}点">${dieSvg(f)}</span>`).join("");
   }
 
   // ---------- DOM Refs ----------
@@ -1134,11 +1226,16 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   const elKeptRow = document.getElementById("kept-row");
   const elKeptCount = document.getElementById("kept-count-label");
   const elDiceTray = document.getElementById("dice-tray");
+  const elFloatLayer = document.getElementById("float-layer");
   const elTrayStatus = document.getElementById("tray-status");
+  const elThrowStartWrap = document.getElementById("throw-start-wrap");
+  const elBtnThrowStart = document.getElementById("btn-throw-start");
   const elDiceGrid = document.getElementById("dice-grid");
   const elBustBanner = document.getElementById("bust-banner");
   const elBtnRoll = document.getElementById("btn-roll");
   const elBtnBank = document.getElementById("btn-bank");
+  const elTurnBannerOverlay = document.getElementById("turn-banner-overlay");
+  const elTurnBannerText = document.getElementById("turn-banner-text");
   const elFirstTip = document.getElementById("first-tip");
   const elFirstTipTitle = document.getElementById("first-tip-title");
   const elFirstTipBody = document.getElementById("first-tip-body");
@@ -1150,6 +1247,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   const elTutLeft = document.getElementById("tut-left");
   const elTutRight = document.getElementById("tut-right");
   const elTutSpot = document.getElementById("tut-spotlight");
+  const elTutHand = document.getElementById("tut-hand");
   const elTutBar = document.getElementById("tut-bar");
   const elTutText = document.getElementById("tut-text");
   const elTutSkip = document.getElementById("tut-skip");
@@ -1164,6 +1262,8 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   const elRulesGoal = document.getElementById("rules-goal");
   const elSettingsModal = document.getElementById("settings-modal");
   const elResultModal = document.getElementById("result-modal");
+  const elResultSub = document.getElementById("result-sub");
+  const elBtnPlayAgain = document.getElementById("btn-play-again");
   const elModeStandard = document.getElementById("mode-standard");
   const elModeShort = document.getElementById("mode-short");
   const elHintOn = document.getElementById("hint-on");
@@ -1173,7 +1273,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
   elVersion.textContent = "v" + CONFIG.version;
 
-  // Build the 3-row Illustrated Scoring Card once
+  // Build 3-row Illustrated Scoring Card
   elIllusList.innerHTML = `
     <div class="illus-row">
       <div class="illus-row-head">
@@ -1205,23 +1305,14 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
         <span class="illus-row-note">连续点数一次选齐</span>
       </div>
       <div class="illus-straights">
-        <div class="illus-straight-line">
-          <span class="illus-dice">${cardDieHtml([1, 2, 3, 4, 5])}</span>
-          <span class="illus-pts">= 500</span>
-        </div>
-        <div class="illus-straight-line">
-          <span class="illus-dice">${cardDieHtml([2, 3, 4, 5, 6])}</span>
-          <span class="illus-pts">= 750</span>
-        </div>
-        <div class="illus-straight-line">
-          <span class="illus-dice">${cardDieHtml([1, 2, 3, 4, 5, 6])}</span>
-          <span class="illus-pts">= 1500</span>
-        </div>
+        <div class="illus-straight-line"><span class="illus-dice">${cardDieHtml([1, 2, 3, 4, 5])}</span><span class="illus-pts">= 500</span></div>
+        <div class="illus-straight-line"><span class="illus-dice">${cardDieHtml([2, 3, 4, 5, 6])}</span><span class="illus-pts">= 750</span></div>
+        <div class="illus-straight-line"><span class="illus-dice">${cardDieHtml([1, 2, 3, 4, 5, 6])}</span><span class="illus-pts">= 1500</span></div>
       </div>
     </div>
   `;
 
-  // ---------- Storage Helpers ----------
+  // ---------- Storage ----------
   function loadSettings() {
     try {
       const raw = localStorage.getItem(CONFIG.storageKeys.settings);
@@ -1238,10 +1329,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
   function saveSettings() {
     try {
-      localStorage.setItem(
-        CONFIG.storageKeys.settings,
-        JSON.stringify({ mode: state.mode, sound: soundEnabled, scorableHint: state.scorableHint })
-      );
+      localStorage.setItem(CONFIG.storageKeys.settings, JSON.stringify({ mode: state.mode, sound: soundEnabled, scorableHint: state.scorableHint }));
     } catch {}
   }
   function isTutorialDone() {
@@ -1251,7 +1339,26 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     try { localStorage.setItem(CONFIG.storageKeys.tutorialDone, "1"); } catch {}
   }
 
-  // ---------- First-Appearance Tips (Normal play only, never during tutorial) ----------
+  // ---------- Floating Score Popups ----------
+  function spawnFloat(text, anchorEl, kind) {
+    const trayRect = elDiceTray.getBoundingClientRect();
+    let x = trayRect.width / 2;
+    let y = 34;
+    if (anchorEl) {
+      const r = anchorEl.getBoundingClientRect();
+      x = r.left - trayRect.left + r.width / 2;
+      y = Math.max(8, r.top - trayRect.top - 10);
+    }
+    const el = document.createElement("div");
+    el.className = "score-float" + (kind === "combo" ? " is-combo" : kind === "ai" ? " is-ai" : "");
+    el.textContent = text;
+    el.style.left = Math.round(x) + "px";
+    el.style.top = Math.round(y) + "px";
+    elFloatLayer.appendChild(el);
+    later(() => { el.remove(); }, CONFIG.timing.floatMs);
+  }
+
+  // ---------- First-Appearance Tips (Normal Play Only) ----------
   const FIRST_TIPS = {
     high_risk: {
       title: "见好就收",
@@ -1275,13 +1382,9 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elFirstTipBody.textContent = FIRST_TIPS[id].body;
     elFirstTip.hidden = false;
   }
-  function dismissFirstTip() {
-    activeTipId = null;
-    elFirstTip.hidden = true;
-  }
+  function dismissFirstTip() { activeTipId = null; elFirstTip.hidden = true; }
   elFirstTip.addEventListener("click", dismissFirstTip);
 
-  // ---------- Toast ----------
   let toastTimer = null;
   function showToast(msg) {
     if (toastTimer) clearTimeout(toastTimer);
@@ -1320,7 +1423,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     currentDice: [],
     selectedIndices: new Set(),
     aiHighlightedIndices: new Set(),
-    phase: "idle",
+    phase: "idle", // "turn_banner" | "ready_to_throw" | "rolling" | "selecting" | "bust" | "ai_thinking" | "gameover"
     isHotDiceTurn: false,
     timers: [],
   };
@@ -1344,9 +1447,30 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     return id;
   }
 
-  // ---------- Illustrated Scoring Card Open/Close ----------
-  let scoringCardMode = "intro"; // "intro" | "reference"
+  // ---------- Turn-Change Centered Text Cue (我方回合 / 对方回合) ----------
+  function showTurnBanner(side, onDone) {
+    state.phase = "turn_banner";
+    hideTutorialSpotlight();
+    elTurnBannerText.textContent = side === "player" ? "我方回合" : "对方回合";
+    elTurnBannerText.className = "turn-banner-text " + (side === "player" ? "is-player" : "is-ai");
+    elTurnBannerOverlay.classList.remove("is-fading");
+    elTurnBannerOverlay.hidden = false;
+    sfxTurnChange(side === "player");
+    renderScoreboard();
 
+    later(() => {
+      // Immediately disable pointer-events on fade start so first tap on 扔骰子 is NEVER swallowed!
+      elTurnBannerOverlay.classList.add("is-fading");
+      onDone();
+      later(() => {
+        elTurnBannerOverlay.hidden = true;
+        elTurnBannerOverlay.classList.remove("is-fading");
+      }, 230);
+    }, CONFIG.timing.turnBannerMs);
+  }
+
+  // ---------- Illustrated Scoring Card ----------
+  let scoringCardMode = "intro";
   function openScoringCard(mode) {
     scoringCardMode = mode;
     updateGoalText();
@@ -1355,78 +1479,144 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elScoringCardModal.hidden = false;
     hideTutorialSpotlight();
   }
-
   function closeScoringCard() {
     elScoringCardModal.hidden = true;
     requestAnimationFrame(() => renderTutorialSpotlight());
   }
 
-  // ---------- Hands-On 7-Step Interactive Tutorial ----------
-  // Steps:
-  // 1) pick1 -> pick5 ([1,5,2,2,4,6])
-  // 2) read_score
-  // 3) tap_roll
-  // 4) see_bust ([2,2,4,6]) -> ai_turn_1 ([3,3,3,2,4,6] banks 300)
-  // 5) three_pick -> three_bank ([4,4,4,2,3,6] -> 三个 4：400 分 -> bank!) -> ai_turn_2 ([2,2,3,4,6,6] bust)
-  // 6) straight_pick ([1,2,3,4,5,6] -> 顺子 1–6：1500 分)
-  // 7) hot_roll -> hot_pick1 ([1,2,3,4,6,6]) -> hot_bank -> normal game!
+  // ---------- Fully Guided Scripted "Gift" Tutorial Game (Played to Win Screen!) ----------
+  // Target: 4000 (standard). Every single die & AI turn is preset!
+  // Sequence of scripted player actions (each entry defines the exact single allowed target + 1 short line):
+  const TUTORIAL_SCRIPT = [
+    // Turn 1: Single 1, Single 5, 1+5, Continue vs Bank, Bust -> AI Turn 1
+    { type: "throw", text: "教学局目标 4000 分：先点「扔骰子」投出第一把" },
+    { type: "die", index: 0, text: "单个 1 得 100 分：点选发光的 1" },
+    { type: "die", index: 1, text: "单个 5 得 50 分：再点 5，凑成 1 + 5 = 150 分" },
+    { type: "roll", text: "现在可「收手存分」保底，这里先点「继续扔」搏更高分" },
+    { type: "bust", text: "没掷出得分骰就会爆掉，本回合 150 分清零，点这里换对方" },
+
+    // Turn 3 (after AI busts): Three of a kind (Three 4s = 400)
+    { type: "throw", text: "对方爆掉了！点「扔骰子」开始你的回合" },
+    { type: "die", index: 0, text: "4 不能单独得分，要点齐三个：先点第 1 颗 4" },
+    { type: "die", index: 1, text: "还差一颗 4 才算分：继续点第 2 颗 4" },
+    { type: "die", index: 2, text: "点第 3 颗 4，三颗一起变绿凑成「三个 4：400 分」" },
+    { type: "bank", text: "点「收手存分」，把这 400 分稳稳存入我方总分" },
+
+    // Turn 5 (after AI banks 200): Three 1s = 1000
+    { type: "throw", text: "点「扔骰子」，看看下一把大牌" },
+    { type: "die", index: 0, text: "三个 1 可得 1000 分！依次点选发光的三颗 1" },
+    { type: "die", index: 1, text: "继续点第 2 颗 1" },
+    { type: "die", index: 2, text: "点第 3 颗 1，立刻凑齐「三个 1：1000 分」" },
+    { type: "bank", text: "点「收手存分」，总分飙升至 1400 分" },
+
+    // Turn 7 (after AI busts): Four of a kind doubled (Four 3s = 600)
+    { type: "throw", text: "点「扔骰子」，认识四条翻倍规则" },
+    { type: "die", index: 0, text: "三个 3 是 300 分，四个 3 翻倍得 600 分！点第 1 颗 3" },
+    { type: "die", index: 1, text: "继续点第 2 颗 3" },
+    { type: "die", index: 2, text: "点第 3 颗 3（先凑成三个 3 = 300 分）" },
+    { type: "die", index: 3, text: "再点第 4 颗 3，翻倍变成「四个 3：600 分」！" },
+    { type: "bank", text: "点「收手存分」，总分来到 2000 分" },
+
+    // Turn 9 (after AI busts): Straight 1-5 = 500
+    { type: "throw", text: "点「扔骰子」，来体验顺子得分" },
+    { type: "die", index: 0, text: "1–5 顺子得 500 分！依次点选 1、2、3、4、5" },
+    { type: "die", index: 1, text: "点选 2" },
+    { type: "die", index: 2, text: "点选 3" },
+    { type: "die", index: 3, text: "点选 4" },
+    { type: "die", index: 4, text: "点选 5，凑齐「顺子 1–5：500 分」！" },
+    { type: "bank", text: "点「收手存分」，总分来到 2500 分" },
+
+    // Turn 11 (after AI busts): Straight 2-6 = 750
+    { type: "throw", text: "点「扔骰子」，再看更大的 2–6 顺子" },
+    { type: "die", index: 0, text: "2–6 顺子得 750 分！依次点选 2、3、4、5、6" },
+    { type: "die", index: 1, text: "点选 3" },
+    { type: "die", index: 2, text: "点选 4" },
+    { type: "die", index: 3, text: "点选 5" },
+    { type: "die", index: 4, text: "点选 6，凑齐「顺子 2–6：750 分」！" },
+    { type: "bank", text: "点「收手存分」，总分 3250，离 4000 胜利只差一步！" },
+
+    // Turn 13 (after AI busts): Straight 1-6 = 1500 + Hot Dice + Winning Bank!
+    { type: "throw", text: "决胜回合！点「扔骰子」" },
+    { type: "die", index: 0, text: "满顺 1–6 得 1500 分！依次选齐全部 6 颗骰子" },
+    { type: "die", index: 1, text: "点选 2" },
+    { type: "die", index: 2, text: "点选 3" },
+    { type: "die", index: 3, text: "点选 4" },
+    { type: "die", index: 4, text: "点选 5" },
+    { type: "die", index: 5, text: "点选 6，满顺 1500 分且 6 颗全留出触发「热骰子」！" },
+    { type: "roll", text: "热骰子：点「继续扔」，6 颗全部重掷并继续累加分数" },
+    { type: "die", index: 0, text: "再点选发光的 1，本回合分数已达 1600 分！" },
+    { type: "bank", text: "点「收手存分」，总分突破 4000 拿下教学局胜利！" },
+  ];
+
+  // Scripted AI moves for the 6 AI turns in the tutorial game (deliberately weak!)
+  const TUTORIAL_AI_MOVES = [
+    // AI Turn 1: [2,2,2,3,4,6] keeps 三个 2 (+200), then rolls [3,4,6] -> BUST!
+    { indices: [0, 1, 2], score: 200, combos: ["三个 2"], action: "roll", isHotDice: false },
+    // AI Turn 2: [2,2,2,3,4,6] keeps 三个 2 (+200) and banks -> AI total = 200
+    { indices: [0, 1, 2], score: 200, combos: ["三个 2"], action: "bank", isHotDice: false },
+    // AI Turns 3..6 are immediate busts, so no AI decision needed
+  ];
+
   const tutorial = {
     active: false,
-    step: null,
+    idx: 0,
+    aiMoveCursor: 0,
+    justWonTutorial: false,
   };
+
+  function currentTutStep() {
+    if (!tutorial.active) return null;
+    return TUTORIAL_SCRIPT[tutorial.idx] || null;
+  }
+
+  function advanceTut() {
+    if (!tutorial.active) return;
+    tutorial.idx++;
+  }
 
   function hideTutorialSpotlight() {
     elTutLayer.hidden = true;
   }
 
-  function getTutorialSpec() {
-    if (!tutorial.active) return null;
-    switch (tutorial.step) {
-      case "pick1":
-        return { target: elDiceGrid.children[0], text: "1/7 只有 1 和 5 能单颗得分：点选发光的 1（100 分）", pad: 6, avoidDice: true };
-      case "pick5":
-        return { target: elDiceGrid.children[1], text: "1/7 再点选 5（50 分），暗掉的 2、4、6 不能单独得分", pad: 6, avoidDice: true };
-      case "read_score":
-        return { target: elTurnPanel, text: "2/7 看回合分：点这里确认——存分前这 150 分只是暂存分", pad: 6, avoidDice: false };
-      case "tap_roll":
-        return { target: elBtnRoll, text: "3/7 抉择：可「收手存分」保底，先点「继续扔」用剩 4 颗搏高分", pad: 6, avoidDice: true };
-      case "see_bust":
-        return { target: elBustBanner, text: "4/7 爆掉清零：没有得分骰就爆掉，点这里换对手回合", pad: 6, avoidDice: true };
-      case "three_pick":
-        return { target: elDiceGrid, text: "5/7 三条得分：其他点数要凑三个才得分，把发光的三个 4 全选上", pad: 8, avoidDice: true };
-      case "three_bank":
-        return { target: elBtnBank, text: "5/7 凑齐三个 4 得 400 分！点「收手存分」稳稳存入总分", pad: 6, avoidDice: true };
-      case "straight_pick":
-        return { target: elDiceGrid, text: "6/7 顺子得分：1–6 连续六点全发光，把全部 6 颗选上得 1500 分", pad: 8, avoidDice: true };
-      case "hot_roll":
-        return { target: elBtnRoll, text: "7/7 热骰子：6 颗全留出后点「继续扔」，重掷全部 6 颗并累加", pad: 6, avoidDice: true };
-      case "hot_pick1":
-        return { target: elDiceGrid.children[0], text: "7/7 热骰子：再选这颗发光的 1，本回合分数已累加到 1600 分", pad: 6, avoidDice: true };
-      case "hot_bank":
-        return { target: elBtnBank, text: "7/7 完成教学：点「收手存分」落袋为安，马上开始正式对局", pad: 6, avoidDice: true };
-      default:
-        return null;
-    }
+  function getTutorialTarget(step) {
+    if (!step) return null;
+    if (step.type === "throw") return elBtnThrowStart;
+    if (step.type === "die") return elDiceGrid.children[step.index] || null;
+    if (step.type === "roll") return elBtnRoll;
+    if (step.type === "bank") return elBtnBank;
+    if (step.type === "bust") return elBustBanner;
+    return null;
   }
 
   function renderTutorialSpotlight() {
-    if (!tutorial.active || !elRulesModal.hidden || !elSettingsModal.hidden || !elResultModal.hidden || !elScoringCardModal.hidden) {
+    if (
+      !tutorial.active ||
+      state.turn !== "player" ||
+      state.phase === "rolling" ||
+      state.phase === "turn_banner" ||
+      state.phase === "gameover" ||
+      !elRulesModal.hidden ||
+      !elSettingsModal.hidden ||
+      !elResultModal.hidden ||
+      !elScoringCardModal.hidden
+    ) {
       hideTutorialSpotlight();
       return;
     }
-    const spec = getTutorialSpec();
-    if (!spec || !spec.target) {
+    const step = currentTutStep();
+    const target = getTutorialTarget(step);
+    if (!step || !target) {
       hideTutorialSpotlight();
       return;
     }
-    const r = spec.target.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
     if (r.width < 8 || r.height < 8) {
       hideTutorialSpotlight();
       return;
     }
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const pad = spec.pad || 6;
+    const pad = 6;
     const left = Math.max(0, Math.round(r.left - pad));
     const top = Math.max(0, Math.round(r.top - pad));
     const right = Math.min(vw, Math.round(r.right + pad));
@@ -1434,6 +1624,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     const width = Math.max(20, right - left);
     const height = Math.max(20, bottom - top);
 
+    // Keep topbar uncovered so 规则 / 设置 stay clickable
     const topbarBottom = Math.round(document.getElementById("topbar").getBoundingClientRect().bottom + 4);
     const stripTopY = Math.min(top, topbarBottom);
 
@@ -1444,19 +1635,24 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
     elTutSpot.style.left = left + "px"; elTutSpot.style.top = top + "px"; elTutSpot.style.width = width + "px"; elTutSpot.style.height = height + "px";
 
-    elTutText.textContent = spec.text;
+    // Pointing hand cursor right on the lower-right of the highlighted target
+    const handX = Math.min(vw - 38, Math.max(8, Math.round(left + width * 0.56)));
+    const handY = Math.min(vh - 38, Math.max(topbarBottom + 4, Math.round(top + height * 0.58)));
+    elTutHand.style.left = handX + "px";
+    elTutHand.style.top = handY + "px";
+
+    elTutText.textContent = step.text;
     elTutLayer.hidden = false;
 
     const barH = elTutBar.offsetHeight || 54;
-    const gridRect = elDiceGrid.getBoundingClientRect();
+    const gridRect = elDiceGrid.hidden ? { top: 0, bottom: 0, height: 0 } : elDiceGrid.getBoundingClientRect();
     const trayRect = elDiceTray.getBoundingClientRect();
-    const overlapsDice = (y) => spec.avoidDice && gridRect.height > 0 && !(y + barH <= gridRect.top - 6 || y >= gridRect.bottom + 6);
+    const overlapsDice = (y) => gridRect.height > 0 && !(y + barH <= gridRect.top - 6 || y >= gridRect.bottom + 6);
     const overlapsSpot = (y) => !(y + barH <= top - 6 || y >= bottom + 6);
 
-    // Candidate Y positions in preference order: never overlap spotlight target OR dice grid!
     const candidates = [
-      bottom + 12,
-      top - barH - 12,
+      bottom + 14,
+      top - barH - 14,
       trayRect.top - barH - 8,
       topbarBottom + 6,
     ];
@@ -1486,19 +1682,19 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     });
   }
 
-  function finishTutorial(skipped) {
+  function skipTutorialToNormal() {
     tutorial.active = false;
-    tutorial.step = null;
+    tutorial.justWonTutorial = false;
     queuedRolls = [];
     elScoringCardModal.hidden = true;
     hideTutorialSpotlight();
     markTutorialDone();
-    showToast(skipped ? "已跳过教学，开始正式对局" : "教学完成，开始正式对局！");
+    showToast("已跳过教学，开始正式对局");
     startNewGame(false);
   }
   elTutSkip.addEventListener("click", (ev) => {
     ev.stopPropagation();
-    finishTutorial(true);
+    skipTutorialToNormal();
   });
 
   function beginTutorialIntro() {
@@ -1507,72 +1703,86 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elResultModal.hidden = true;
     elSettingsModal.hidden = true;
     elRulesModal.hidden = true;
+    elTurnBannerOverlay.hidden = true;
     tutorial.active = false;
-    tutorial.step = null;
+    tutorial.justWonTutorial = false;
     hideTutorialSpotlight();
+    state.targetScore = CONFIG.targetScores.tutorial;
     state.playerScore = 0;
     state.aiScore = 0;
     state.turn = "player";
     state.turnScore = 0;
     state.keptDice = [];
-    state.currentDice = [1, 5, 4, 4, 4, 6];
+    state.currentDice = [];
     state.selectedIndices = new Set();
     state.aiHighlightedIndices = new Set();
     state.phase = "idle";
     state.isHotDiceTurn = false;
     elBustBanner.hidden = true;
-    elTrayStatus.textContent = "先看看计分规则，马上开始教学";
+    elThrowStartWrap.hidden = true;
+    elDiceGrid.hidden = false;
     renderAll();
     openScoringCard("intro");
   }
 
-  function startTutorialSteps() {
+  function startTutorialGame() {
     clearAllTimers();
     dismissFirstTip();
     elScoringCardModal.hidden = true;
     tutorial.active = true;
-    tutorial.step = "pick1";
+    tutorial.idx = 0;
+    tutorial.aiMoveCursor = 0;
+    tutorial.justWonTutorial = false;
+
+    state.targetScore = CONFIG.targetScores.tutorial;
     state.playerScore = 0;
     state.aiScore = 0;
     state.turn = "player";
     state.turnScore = 0;
     state.keptDice = [];
+    state.currentDice = [];
     state.selectedIndices = new Set();
     state.aiHighlightedIndices = new Set();
     state.isHotDiceTurn = false;
     elBustBanner.hidden = true;
 
-    // Scripted rolls for all 7 tutorial steps:
-    // 1) Step 1 (singles): [1, 5, 2, 2, 4, 6]
-    // 2) Step 4 (bust): [2, 2, 4, 6]
-    // 3) AI turn 1: [3, 3, 3, 2, 4, 6] -> banks 300
-    // 4) Step 5 (three of a kind): [4, 4, 4, 2, 3, 6] -> 三个 4：400 分 -> bank!
-    // 5) AI turn 2: [2, 2, 3, 4, 6, 6] -> quick bust!
-    // 6) Step 6 (straight) & Step 7 (hot dice): [1, 2, 3, 4, 5, 6] -> 顺子 1–6：1500 分 -> 热骰子
-    // 7) Step 7 follow-up: [1, 2, 3, 4, 6, 6] -> pick 1 -> 1600 分 -> bank!
+    // Complete preset dice sequence for the entire guided gift game:
     queuedRolls = [
+      // Turn 1 (Player): single 1, single 5, continue -> bust!
       [1, 5, 2, 2, 4, 6],
       [2, 2, 4, 6],
-      [3, 3, 3, 2, 4, 6],
+      // Turn 2 (AI): 三个 2 +200 -> continues -> busts!
+      [2, 2, 2, 3, 4, 6],
+      [3, 4, 6],
+      // Turn 3 (Player): Three 4s = 400 -> bank!
       [4, 4, 4, 2, 3, 6],
+      // Turn 4 (AI): 三个 2 +200 -> banks 200
+      [2, 2, 2, 3, 4, 6],
+      // Turn 5 (Player): Three 1s = 1000 -> bank! (1400)
+      [1, 1, 1, 2, 4, 6],
+      // Turn 6 (AI): immediate bust
       [2, 2, 3, 4, 6, 6],
+      // Turn 7 (Player): Four 3s doubled = 600 -> bank! (2000)
+      [3, 3, 3, 3, 2, 6],
+      // Turn 8 (AI): immediate bust
+      [2, 3, 4, 4, 6, 6],
+      // Turn 9 (Player): Straight 1-5 = 500 -> bank! (2500)
+      [1, 2, 3, 4, 5, 3],
+      // Turn 10 (AI): immediate bust
+      [2, 2, 3, 4, 6, 6],
+      // Turn 11 (Player): Straight 2-6 = 750 -> bank! (3250)
+      [2, 3, 4, 5, 6, 4],
+      // Turn 12 (AI): immediate bust
+      [2, 3, 3, 4, 6, 6],
+      // Turn 13 (Player): Straight 1-6 = 1500 -> Hot Dice -> [1,2,3,4,6,6] -> +100 -> bank 1600 -> WIN (4850/4000)!
       [1, 2, 3, 4, 5, 6],
       [1, 2, 3, 4, 6, 6],
     ];
 
-    renderAll();
-    beginRoll(CONFIG.diceCount);
+    enterPlayerTurnStart();
   }
 
   // ---------- Core Rendering ----------
-  function getPickedFaces() {
-    const picked = [];
-    state.selectedIndices.forEach((idx) => {
-      if (state.currentDice[idx] !== undefined) picked.push(state.currentDice[idx]);
-    });
-    return picked;
-  }
-
   function renderScoreboard() {
     elScorePlayer.textContent = String(state.playerScore);
     elScoreAi.textContent = String(state.aiScore);
@@ -1596,59 +1806,66 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
 
   function renderTurnPanelAndButtons() {
-    const picked = getPickedFaces();
-    const summary = formatSelectionSummary(picked);
-    const isPlayerTurn = state.turn === "player" && state.phase === "selecting";
+    const cls = classifySelectedDice(state.currentDice, state.selectedIndices);
+    const isPlayerSelecting = state.turn === "player" && state.phase === "selecting";
     const willBeHotDice =
-      isPlayerTurn &&
-      summary.valid &&
+      isPlayerSelecting &&
+      cls.valid &&
       state.selectedIndices.size === state.currentDice.length &&
       state.currentDice.length > 0;
 
-    elTurnOwnerLabel.textContent = state.turn === "player" ? "你本回合暂存分" : "对手本回合暂存分";
-    const displayedTurn = state.turnScore + (isPlayerTurn && summary.valid ? summary.score : 0);
+    elTurnOwnerLabel.textContent = state.turn === "player" ? "我方本回合暂存分" : "对方本回合暂存分";
+    const displayedTurn = state.turnScore + (isPlayerSelecting && cls.valid ? cls.score : 0);
     elTurnScoreVal.textContent = displayedTurn + " 分";
     elHotBadge.hidden = !(state.isHotDiceTurn || willBeHotDice);
 
     if (state.turn === "ai") {
       elSelectionLive.className = "selection-live is-idle";
-      elSelectionLive.textContent = state.phase === "bust" ? "对手爆掉了" : "对手思考中…";
+      elSelectionLive.textContent = state.phase === "bust" ? "对方爆掉了" : "对方回合中…";
+    } else if (state.phase === "ready_to_throw" || state.phase === "turn_banner") {
+      elSelectionLive.className = "selection-live is-idle";
+      elSelectionLive.textContent = "等待投掷";
     } else if (state.phase === "rolling") {
       elSelectionLive.className = "selection-live is-idle";
       elSelectionLive.textContent = "投掷中…";
     } else if (state.phase === "bust") {
       elSelectionLive.className = "selection-live is-invalid";
       elSelectionLive.textContent = "本回合清零";
-    } else if (picked.length === 0) {
+    } else if (state.selectedIndices.size === 0) {
       elSelectionLive.className = "selection-live is-idle";
       elSelectionLive.textContent = "所选可得 0 分";
-    } else if (summary.valid) {
+    } else if (cls.valid) {
       elSelectionLive.className = "selection-live";
-      elSelectionLive.textContent = summary.text;
+      elSelectionLive.textContent = cls.text;
     } else {
       elSelectionLive.className = "selection-live is-invalid";
-      elSelectionLive.textContent = summary.text;
+      elSelectionLive.textContent = cls.text;
     }
 
-    let canAct = isPlayerTurn && summary.valid;
-    let canRoll = canAct;
-    let canBank = canAct;
+    let canRoll = isPlayerSelecting && cls.valid;
+    let canBank = isPlayerSelecting && cls.valid;
 
     if (tutorial.active) {
-      canRoll = tutorial.step === "tap_roll" || tutorial.step === "hot_roll";
-      canBank = tutorial.step === "three_bank" || tutorial.step === "hot_bank";
+      const step = currentTutStep();
+      canRoll = Boolean(step && step.type === "roll");
+      canBank = Boolean(step && step.type === "bank");
     }
 
     elBtnRoll.disabled = !canRoll;
     elBtnBank.disabled = !canBank;
     elBtnRoll.classList.toggle("is-hot", willBeHotDice);
     elBtnRoll.textContent = willBeHotDice ? "继续扔 · 热骰子" : "继续扔";
-    elBtnBank.textContent = isPlayerTurn && summary.valid
-      ? "收手存分 (+" + (state.turnScore + summary.score) + ")"
+    elBtnBank.textContent = isPlayerSelecting && cls.valid
+      ? "收手存分 (+" + (state.turnScore + cls.score) + ")"
       : "收手存分";
   }
 
   function renderDiceGrid(isRolling) {
+    const showThrowStart = state.turn === "player" && state.phase === "ready_to_throw";
+    elThrowStartWrap.hidden = !showThrowStart;
+    elDiceGrid.hidden = showThrowStart;
+    if (showThrowStart) return;
+
     elDiceGrid.innerHTML = "";
     const showHint =
       !isRolling &&
@@ -1656,6 +1873,11 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       state.phase === "selecting" &&
       (tutorial.active || state.scorableHint);
     const scorableSet = showHint ? new Set(getScorableIndices(state.currentDice)) : null;
+    const cls = state.turn === "player" && state.phase === "selecting"
+      ? classifySelectedDice(state.currentDice, state.selectedIndices)
+      : { greenIndices: [], redIndices: [] };
+    const greenSet = new Set(cls.greenIndices);
+    const redSet = new Set(cls.redIndices);
 
     state.currentDice.forEach((face, idx) => {
       const btn = document.createElement("button");
@@ -1669,7 +1891,8 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       if (scorableSet) {
         btn.classList.add(scorableSet.has(idx) ? "is-scorable" : "is-non-scorable");
       }
-      if (state.selectedIndices.has(idx)) btn.classList.add("is-selected");
+      if (greenSet.has(idx)) btn.classList.add("is-selected-green");
+      else if (redSet.has(idx)) btn.classList.add("is-selected-red");
       if (state.aiHighlightedIndices.has(idx)) btn.classList.add("is-ai-selected");
       btn.disabled = state.turn !== "player" || state.phase !== "selecting";
       btn.innerHTML = dieSvg(face);
@@ -1687,7 +1910,47 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     requestAnimationFrame(() => renderTutorialSpotlight());
   }
 
-  // ---------- Dice Rolling & Turn Flow ----------
+  // ---------- Turn Start & Rolling ----------
+  function enterPlayerTurnStart() {
+    state.turn = "player";
+    state.turnScore = 0;
+    state.keptDice = [];
+    state.currentDice = [];
+    state.selectedIndices = new Set();
+    state.aiHighlightedIndices = new Set();
+    state.isHotDiceTurn = false;
+    elBustBanner.hidden = true;
+    showTurnBanner("player", () => {
+      state.phase = "ready_to_throw";
+      elTrayStatus.textContent = "点击「扔骰子」开始你的回合";
+      renderAll();
+    });
+  }
+
+  function enterAiTurnStart() {
+    state.turn = "ai";
+    state.turnScore = 0;
+    state.keptDice = [];
+    state.currentDice = [];
+    state.selectedIndices = new Set();
+    state.aiHighlightedIndices = new Set();
+    state.isHotDiceTurn = false;
+    elBustBanner.hidden = true;
+    showTurnBanner("ai", () => {
+      beginRoll(CONFIG.diceCount);
+    });
+  }
+
+  elBtnThrowStart.addEventListener("click", () => {
+    if (state.turn !== "player" || state.phase !== "ready_to_throw") return;
+    if (tutorial.active) {
+      const step = currentTutStep();
+      if (!step || step.type !== "throw") { nudgeSpotlight(); return; }
+      advanceTut();
+    }
+    beginRoll(CONFIG.diceCount);
+  });
+
   function beginRoll(count) {
     state.phase = "rolling";
     state.selectedIndices = new Set();
@@ -1695,7 +1958,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elBustBanner.hidden = true;
     elTrayStatus.textContent = state.turn === "player"
       ? (state.isHotDiceTurn ? "热骰子！重掷全部 6 颗骰子…" : "正在投掷 " + count + " 颗骰子…")
-      : "对手正在投掷 " + count + " 颗骰子…";
+      : "对方正在投掷 " + count + " 颗骰子…";
 
     const finalDice = nextRollValues(count);
     state.currentDice = rollDice(count, Math.random);
@@ -1725,19 +1988,20 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       state.turnScore = 0;
       state.isHotDiceTurn = false;
       elBustBanner.hidden = false;
-      elTrayStatus.textContent = state.turn === "player" ? "很遗憾，这一掷爆掉了" : "对手这一掷爆掉了";
+      elTrayStatus.textContent = state.turn === "player" ? "很遗憾，这一掷爆掉了" : "对方这一掷爆掉了";
       sfxBust();
       renderAll();
 
-      if (tutorial.active && tutorial.step === "tap_roll") {
-        tutorial.step = "see_bust";
+      if (tutorial.active && state.turn === "player") {
+        // Wait for player to tap highlighted bust banner
         requestAnimationFrame(() => renderTutorialSpotlight());
         return;
       }
 
       later(() => {
         if (state.phase !== "bust") return;
-        switchTurn();
+        if (state.turn === "player") enterAiTurnStart();
+        else enterPlayerTurnStart();
       }, CONFIG.timing.bustHoldMs);
       return;
     }
@@ -1754,92 +2018,92 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       }
     } else {
       state.phase = "ai_thinking";
-      elTrayStatus.textContent = "对手正在查看骰子…";
+      elTrayStatus.textContent = "对方正在查看骰子…";
       renderAll();
       runAiTurnStep();
     }
   }
 
+  // ---------- Die Selection with Green/Red Feedback & Score Floats ----------
   function handleDieTap(idx) {
     if (state.turn !== "player" || state.phase !== "selecting") return;
 
     if (tutorial.active) {
-      if (tutorial.step === "pick1" && idx !== 0) { nudgeSpotlight(); return; }
-      if (tutorial.step === "pick5" && idx !== 1) { nudgeSpotlight(); return; }
-      if (tutorial.step === "three_pick" && (idx < 0 || idx > 2)) { nudgeSpotlight(); return; }
-      if (tutorial.step === "hot_pick1" && idx !== 0) { nudgeSpotlight(); return; }
-      if (
-        tutorial.step !== "pick1" &&
-        tutorial.step !== "pick5" &&
-        tutorial.step !== "three_pick" &&
-        tutorial.step !== "straight_pick" &&
-        tutorial.step !== "hot_pick1"
-      ) {
+      const step = currentTutStep();
+      if (!step || step.type !== "die" || step.index !== idx) {
         nudgeSpotlight();
         return;
       }
     }
 
-    if (state.selectedIndices.has(idx)) {
-      if (tutorial.active && (tutorial.step === "pick1" || tutorial.step === "pick5" || tutorial.step === "hot_pick1")) {
-        return;
-      }
+    const prevCls = classifySelectedDice(state.currentDice, state.selectedIndices);
+    const wasSelected = state.selectedIndices.has(idx);
+
+    if (wasSelected) {
+      if (tutorial.active) return; // Strict tutorial gating: don't allow deselecting required die
       state.selectedIndices.delete(idx);
-      sfxSelect(false);
+      sfxDeselect();
     } else {
       state.selectedIndices.add(idx);
-      sfxSelect(true);
     }
 
-    if (tutorial.active) {
-      if (tutorial.step === "pick1" && state.selectedIndices.has(0)) {
-        tutorial.step = "pick5";
-      } else if (tutorial.step === "pick5" && state.selectedIndices.has(0) && state.selectedIndices.has(1)) {
-        tutorial.step = "read_score";
-      } else if (
-        tutorial.step === "three_pick" &&
-        state.selectedIndices.size === 3 &&
-        state.selectedIndices.has(0) &&
-        state.selectedIndices.has(1) &&
-        state.selectedIndices.has(2)
-      ) {
-        tutorial.step = "three_bank";
-      } else if (tutorial.step === "straight_pick" && state.selectedIndices.size === 6) {
-        tutorial.step = "hot_roll";
-      } else if (tutorial.step === "hot_pick1" && state.selectedIndices.has(0)) {
-        tutorial.step = "hot_bank";
-      }
+    const nextCls = classifySelectedDice(state.currentDice, state.selectedIndices);
+    if (tutorial.active && !wasSelected) {
+      advanceTut();
     }
 
     renderDiceGrid(false);
     renderTurnPanelAndButtons();
+
+    if (!wasSelected) {
+      const dieEl = elDiceGrid.children[idx];
+      if (nextCls.redIndices.includes(idx)) {
+        // Cannot score on its own yet -> red frame + soft error blip
+        sfxError();
+      } else if (nextCls.greenIndices.includes(idx)) {
+        // Check whether this tap completed a multi-die combo (3/4/5/6 of a kind or straight)
+        const gained = nextCls.valid ? (nextCls.score - (prevCls.valid ? prevCls.score : 0)) : 0;
+        const formedBigCombo = nextCls.valid && nextCls.combos.some((c) => c !== "1" && c !== "5") &&
+          (!prevCls.valid || prevCls.combos.join("+") !== nextCls.combos.join("+"));
+        if (formedBigCombo) {
+          sfxScore(true);
+          const comboLabel = nextCls.combos.join(" + ") + " +" + nextCls.score;
+          spawnFloat(comboLabel, elDiceGrid, "combo");
+        } else {
+          sfxScore(false);
+          const face = state.currentDice[idx];
+          const pts = gained > 0 ? gained : (face === 1 ? 100 : face === 5 ? 50 : 0);
+          if (pts > 0) spawnFloat("+" + pts, dieEl, "single");
+        }
+      }
+    }
+
     requestAnimationFrame(() => renderTutorialSpotlight());
   }
 
-  elTurnPanel.addEventListener("click", () => {
-    if (tutorial.active && tutorial.step === "read_score") {
-      sfxSelect(true);
-      tutorial.step = "tap_roll";
-      renderTurnPanelAndButtons();
-      requestAnimationFrame(() => renderTutorialSpotlight());
-    }
-  });
-
   elBustBanner.addEventListener("click", () => {
-    if (tutorial.active && tutorial.step === "see_bust") {
-      sfxSelect(true);
-      tutorial.step = "ai_turn_1";
-      hideTutorialSpotlight();
-      switchTurn();
+    if (tutorial.active) {
+      const step = currentTutStep();
+      if (step && step.type === "bust") {
+        sfxDeselect();
+        advanceTut();
+        hideTutorialSpotlight();
+        enterAiTurnStart();
+      }
     }
   });
 
   function commitSelectionAndContinue() {
     if (state.turn !== "player" || state.phase !== "selecting") return;
-    const sel = scoreSelection(getPickedFaces());
+    if (tutorial.active) {
+      const step = currentTutStep();
+      if (!step || step.type !== "roll") { nudgeSpotlight(); return; }
+      advanceTut();
+    }
+    const sel = scoreSelection([...state.selectedIndices].map((i) => state.currentDice[i]));
     if (!sel.valid) return;
 
-    const pickedFaces = getPickedFaces();
+    const pickedFaces = [...state.selectedIndices].map((i) => state.currentDice[i]);
     state.turnScore += sel.score;
     state.keptDice.push(...pickedFaces);
     const remaining = state.currentDice.length - pickedFaces.length;
@@ -1849,9 +2113,6 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       state.keptDice = [];
       sfxHotDice();
       showToast("热骰子！重掷全部 6 颗骰子");
-      if (tutorial.active && tutorial.step === "hot_roll") {
-        tutorial.step = "hot_pick1";
-      }
       beginRoll(CONFIG.diceCount);
     } else {
       state.isHotDiceTurn = false;
@@ -1861,7 +2122,12 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
   function commitSelectionAndBank() {
     if (state.turn !== "player" || state.phase !== "selecting") return;
-    const sel = scoreSelection(getPickedFaces());
+    if (tutorial.active) {
+      const step = currentTutStep();
+      if (!step || step.type !== "bank") { nudgeSpotlight(); return; }
+      advanceTut();
+    }
+    const sel = scoreSelection([...state.selectedIndices].map((i) => state.currentDice[i]));
     if (!sel.valid) return;
 
     const gained = state.turnScore + sel.score;
@@ -1870,120 +2136,121 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     state.keptDice = [];
     state.isHotDiceTurn = false;
     sfxBank();
-
-    if (tutorial.active && tutorial.step === "hot_bank") {
-      finishTutorial(false);
-      return;
-    }
-    if (tutorial.active && tutorial.step === "three_bank") {
-      tutorial.step = "ai_turn_2";
-      hideTutorialSpotlight();
-      showToast("收手存分 +" + gained + " 分");
-      switchTurn();
-      return;
-    }
-
     showToast("收手存分 +" + gained + " 分");
+
     if (state.playerScore >= state.targetScore) {
       endGame("player");
       return;
     }
-    switchTurn();
+    enterAiTurnStart();
   }
 
   elBtnRoll.addEventListener("click", commitSelectionAndContinue);
   elBtnBank.addEventListener("click", commitSelectionAndBank);
 
-  function switchTurn() {
-    state.turn = state.turn === "player" ? "ai" : "player";
-    state.turnScore = 0;
-    state.keptDice = [];
-    state.selectedIndices = new Set();
-    state.aiHighlightedIndices = new Set();
-    state.isHotDiceTurn = false;
-    elBustBanner.hidden = true;
-
-    if (tutorial.active && state.turn === "player") {
-      if (tutorial.step === "ai_turn_1") tutorial.step = "three_pick";
-      else if (tutorial.step === "ai_turn_2") tutorial.step = "straight_pick";
-    }
-
-    renderAll();
-    beginRoll(CONFIG.diceCount);
-  }
-
-  // ---------- AI Turn Execution ----------
+  // ---------- Slower, One-by-One Readable AI Turn ----------
   function runAiTurnStep() {
     later(() => {
       if (state.turn !== "ai" || state.phase !== "ai_thinking") return;
       let decision;
-      if (tutorial.active && tutorial.step === "ai_turn_1") {
-        decision = { indices: [0, 1, 2], score: 300, combos: ["三个 3"], action: "bank", isHotDice: false };
+      if (tutorial.active && tutorial.aiMoveCursor < TUTORIAL_AI_MOVES.length) {
+        decision = TUTORIAL_AI_MOVES[tutorial.aiMoveCursor++];
       } else {
         decision = chooseAiMove(state.currentDice, state.turnScore, state.aiScore, state.targetScore);
       }
 
       if (!decision) {
-        switchTurn();
+        enterPlayerTurnStart();
         return;
       }
 
-      state.aiHighlightedIndices = new Set(decision.indices);
-      elTrayStatus.textContent = "对手留出 " + decision.combos.join(" + ") + "（+" + decision.score + " 分）";
-      sfxSelect(true);
-      renderDiceGrid(false);
-
-      later(() => {
+      // Highlight AI's chosen dice ONE BY ONE
+      const pickOrder = decision.indices.slice();
+      const highlightNext = (k) => {
         if (state.turn !== "ai") return;
-        const pickedFaces = decision.indices.map((i) => state.currentDice[i]);
-        state.turnScore += decision.score;
-        state.keptDice.push(...pickedFaces);
-        const remaining = state.currentDice.length - pickedFaces.length;
-        renderScoreboard();
-        renderKeptDice();
-        renderTurnPanelAndButtons();
-
-        if (decision.action === "bank") {
-          elTrayStatus.textContent = "对手收手存分 +" + state.turnScore + " 分";
-          later(() => {
-            if (state.turn !== "ai") return;
-            state.aiScore += state.turnScore;
-            state.turnScore = 0;
-            state.keptDice = [];
-            state.isHotDiceTurn = false;
-            sfxBank();
-            renderScoreboard();
-            if (!tutorial.active && state.aiScore >= state.targetScore) {
-              endGame("ai");
-              return;
-            }
-            switchTurn();
-          }, CONFIG.ai.decideDelayMs);
+        if (k < pickOrder.length) {
+          const di = pickOrder[k];
+          state.aiHighlightedIndices.add(di);
+          sfxScore(false);
+          renderDiceGrid(false);
+          later(() => highlightNext(k + 1), CONFIG.ai.perDieSelectMs);
         } else {
-          if (remaining === 0) {
-            state.isHotDiceTurn = true;
-            state.keptDice = [];
-            elTrayStatus.textContent = "对手触发热骰子，重掷全部 6 颗！";
-            sfxHotDice();
-          } else {
-            state.isHotDiceTurn = false;
-            elTrayStatus.textContent = "对手决定继续扔剩余 " + remaining + " 颗骰子";
-          }
+          // All chosen dice highlighted -> float score + clear label
+          const comboText = decision.combos.join(" + ");
+          elTrayStatus.textContent = "对方留下 " + comboText + " +" + decision.score;
+          spawnFloat(comboText + " +" + decision.score, elDiceGrid, "ai");
+
           later(() => {
             if (state.turn !== "ai") return;
-            beginRoll(remaining === 0 ? CONFIG.diceCount : remaining);
-          }, CONFIG.ai.decideDelayMs);
+            const pickedFaces = decision.indices.map((i) => state.currentDice[i]);
+            state.turnScore += decision.score;
+            state.keptDice.push(...pickedFaces);
+            const remaining = state.currentDice.length - pickedFaces.length;
+            renderScoreboard();
+            renderKeptDice();
+            renderTurnPanelAndButtons();
+
+            if (decision.action === "bank") {
+              elTrayStatus.textContent = "对方决定收手 +" + state.turnScore;
+              later(() => {
+                if (state.turn !== "ai") return;
+                state.aiScore += state.turnScore;
+                state.turnScore = 0;
+                state.keptDice = [];
+                state.isHotDiceTurn = false;
+                sfxBank();
+                renderScoreboard();
+                if (!tutorial.active && state.aiScore >= state.targetScore) {
+                  endGame("ai");
+                  return;
+                }
+                enterPlayerTurnStart();
+              }, CONFIG.ai.decideDelayMs);
+            } else {
+              if (remaining === 0) {
+                state.isHotDiceTurn = true;
+                state.keptDice = [];
+                elTrayStatus.textContent = "对方触发热骰子，继续扔全部 6 颗";
+                sfxHotDice();
+              } else {
+                state.isHotDiceTurn = false;
+                elTrayStatus.textContent = "对方决定继续扔剩余 " + remaining + " 颗";
+              }
+              later(() => {
+                if (state.turn !== "ai") return;
+                beginRoll(remaining === 0 ? CONFIG.diceCount : remaining);
+              }, CONFIG.ai.decideDelayMs);
+            }
+          }, CONFIG.ai.afterSelectPauseMs);
         }
-      }, CONFIG.ai.selectDelayMs);
+      };
+      highlightNext(0);
     }, CONFIG.ai.thinkDelayMs);
   }
 
   function endGame(winner) {
     clearAllTimers();
     state.phase = "gameover";
+    hideTutorialSpotlight();
     sfxWin(winner === "player");
-    document.getElementById("result-kicker").textContent = winner === "player" ? "胜利" : "惜败";
-    document.getElementById("result-title").textContent = winner === "player" ? "你赢得了本局" : "对手率先达标";
+
+    if (tutorial.active && winner === "player") {
+      tutorial.active = false;
+      tutorial.justWonTutorial = true;
+      markTutorialDone();
+      document.getElementById("result-kicker").textContent = "教学通关";
+      document.getElementById("result-title").textContent = "恭喜你掌握了天国骰子！";
+      elResultSub.textContent = "你已经学会了单颗、三条、四条翻倍、顺子、爆掉与热骰子，现在来一场真正的对局吧。";
+      elResultSub.hidden = false;
+      elBtnPlayAgain.textContent = "开始正式对局";
+    } else {
+      tutorial.justWonTutorial = false;
+      document.getElementById("result-kicker").textContent = winner === "player" ? "胜利" : "惜败";
+      document.getElementById("result-title").textContent = winner === "player" ? "你赢得了本局" : "对方率先达标";
+      elResultSub.hidden = true;
+      elBtnPlayAgain.textContent = "再来一局";
+    }
+
     document.getElementById("result-player").textContent = String(state.playerScore);
     document.getElementById("result-ai").textContent = String(state.aiScore);
     elResultModal.hidden = false;
@@ -1996,6 +2263,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elResultModal.hidden = true;
     elSettingsModal.hidden = true;
     elScoringCardModal.hidden = true;
+    elTurnBannerOverlay.hidden = true;
     state.targetScore = CONFIG.targetScores[state.mode];
     updateGoalText();
     if (checkTutorial && !isTutorialDone()) {
@@ -2003,19 +2271,18 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       return;
     }
     tutorial.active = false;
-    tutorial.step = null;
+    tutorial.justWonTutorial = false;
     hideTutorialSpotlight();
     state.playerScore = 0;
     state.aiScore = 0;
-    state.turn = "player";
     state.turnScore = 0;
     state.keptDice = [];
+    state.currentDice = [];
     state.selectedIndices = new Set();
     state.aiHighlightedIndices = new Set();
     state.isHotDiceTurn = false;
     elBustBanner.hidden = true;
-    renderAll();
-    beginRoll(CONFIG.diceCount);
+    enterPlayerTurnStart();
   }
 
   // ---------- Modals & Settings ----------
@@ -2029,12 +2296,10 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
 
   document.getElementById("btn-start-tutorial").addEventListener("click", () => {
-    sfxSelect(true);
-    startTutorialSteps();
+    sfxScore(false);
+    startTutorialGame();
   });
-  document.getElementById("btn-skip-from-intro").addEventListener("click", () => {
-    finishTutorial(true);
-  });
+  document.getElementById("btn-skip-from-intro").addEventListener("click", skipTutorialToNormal);
   elScoringCardClose.addEventListener("click", closeScoringCard);
   elScoringCardModal.addEventListener("click", (ev) => {
     if (ev.target === elScoringCardModal && scoringCardMode === "reference") closeScoringCard();
@@ -2050,10 +2315,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     requestAnimationFrame(() => renderTutorialSpotlight());
   });
   elRulesModal.addEventListener("click", (ev) => {
-    if (ev.target === elRulesModal) {
-      elRulesModal.hidden = true;
-      requestAnimationFrame(() => renderTutorialSpotlight());
-    }
+    if (ev.target === elRulesModal) { elRulesModal.hidden = true; requestAnimationFrame(() => renderTutorialSpotlight()); }
   });
   document.getElementById("btn-open-scoring-card").addEventListener("click", () => {
     elRulesModal.hidden = true;
@@ -2070,70 +2332,43 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     requestAnimationFrame(() => renderTutorialSpotlight());
   });
   elSettingsModal.addEventListener("click", (ev) => {
-    if (ev.target === elSettingsModal) {
-      elSettingsModal.hidden = true;
-      requestAnimationFrame(() => renderTutorialSpotlight());
-    }
+    if (ev.target === elSettingsModal) { elSettingsModal.hidden = true; requestAnimationFrame(() => renderTutorialSpotlight()); }
   });
 
   elModeStandard.addEventListener("click", () => {
     if (state.mode === "standard") return;
-    state.mode = "standard";
-    saveSettings();
-    syncSettingsUi();
-    showToast("已切换至 4000 分标准局");
-    startNewGame(false);
+    state.mode = "standard"; saveSettings(); syncSettingsUi();
+    showToast("已切换至 4000 分标准局"); startNewGame(false);
   });
   elModeShort.addEventListener("click", () => {
     if (state.mode === "short") return;
-    state.mode = "short";
-    saveSettings();
-    syncSettingsUi();
-    showToast("已切换至 2000 分快速局");
-    startNewGame(false);
+    state.mode = "short"; saveSettings(); syncSettingsUi();
+    showToast("已切换至 2000 分快速局"); startNewGame(false);
   });
   elHintOn.addEventListener("click", () => {
-    state.scorableHint = true;
-    saveSettings();
-    syncSettingsUi();
-    renderDiceGrid(state.phase === "rolling");
+    state.scorableHint = true; saveSettings(); syncSettingsUi(); renderDiceGrid(state.phase === "rolling");
   });
   elHintOff.addEventListener("click", () => {
-    state.scorableHint = false;
-    saveSettings();
-    syncSettingsUi();
-    renderDiceGrid(state.phase === "rolling");
+    state.scorableHint = false; saveSettings(); syncSettingsUi(); renderDiceGrid(state.phase === "rolling");
   });
   elSoundOn.addEventListener("click", () => {
-    soundEnabled = true;
-    saveSettings();
-    syncSettingsUi();
-    sfxSelect(true);
+    soundEnabled = true; saveSettings(); syncSettingsUi(); sfxScore(false);
   });
   elSoundOff.addEventListener("click", () => {
-    soundEnabled = false;
-    saveSettings();
-    syncSettingsUi();
+    soundEnabled = false; saveSettings(); syncSettingsUi();
   });
 
-  document.getElementById("btn-replay-tutorial").addEventListener("click", () => {
-    beginTutorialIntro();
-  });
-  document.getElementById("btn-restart-game").addEventListener("click", () => {
-    startNewGame(false);
-  });
-  document.getElementById("btn-play-again").addEventListener("click", () => {
-    startNewGame(false);
-  });
+  document.getElementById("btn-replay-tutorial").addEventListener("click", beginTutorialIntro);
+  document.getElementById("btn-restart-game").addEventListener("click", () => startNewGame(false));
+  elBtnPlayAgain.addEventListener("click", () => startNewGame(false));
 
-  window.addEventListener("resize", () => {
-    if (tutorial.active) renderTutorialSpotlight();
-  });
+  window.addEventListener("resize", () => { if (tutorial.active) renderTutorialSpotlight(); });
 
   window.__DICE_PROTO__ = {
     CONFIG,
     setSeed(seed) { rng = createSeededRng(seed); },
     setNextRolls(rolls) { queuedRolls = rolls.map((r) => r.slice()); },
+    getAudioState() { return audioCtx ? audioCtx.state : "uninitialized"; },
     getState() {
       return {
         version: CONFIG.version,
@@ -2150,7 +2385,8 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
         selectedIndices: [...state.selectedIndices],
         isHotDiceTurn: state.isHotDiceTurn,
         tutorialActive: tutorial.active,
-        tutorialStep: tutorial.step,
+        tutorialIdx: tutorial.idx,
+        tutorialStep: currentTutStep(),
       };
     },
   };
