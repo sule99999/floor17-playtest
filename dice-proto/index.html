@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>天国骰子 v0.3.0</title>
+<title>天国骰子 v0.3.1</title>
 <style>
   :root {
     --bg-cream: #FBF4E6;
@@ -325,15 +325,17 @@
   .tut-layer { position: static; pointer-events: none; }
   .tut-layer[hidden] { display: none !important; }
   .tut-strip { position: fixed; z-index: 80; pointer-events: auto; background: transparent; }
+  .tut-info-catcher { position: fixed; left: 0; right: 0; bottom: 0; z-index: 81; pointer-events: auto; background: transparent; cursor: pointer; }
+  .tut-info-catcher[hidden] { display: none !important; }
   .tut-spotlight {
-    position: fixed; z-index: 81; border-radius: 16px; border: 2.5px solid #FFD86E;
+    position: fixed; z-index: 82; border-radius: 16px; border: 2.5px solid #FFD86E;
     box-shadow: 0 0 0 9999px rgba(28, 14, 6, 0.56), 0 0 0 4px rgba(255, 216, 110, 0.34), 0 0 22px rgba(255, 200, 74, 0.6);
     pointer-events: none;
   }
   .tut-spotlight.is-nudge { animation: tutNudge 0.32s ease; }
   @keyframes tutNudge { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.04); } }
   .tut-hand {
-    position: fixed; z-index: 83; width: 34px; height: 34px;
+    position: fixed; z-index: 84; width: 34px; height: 34px;
     pointer-events: none; filter: drop-shadow(0 3px 6px rgba(24, 12, 4, 0.5));
     animation: handBob 0.8s infinite ease-in-out;
   }
@@ -342,7 +344,7 @@
     50% { transform: translate(-3px, 5px); }
   }
   .tut-bar {
-    position: fixed; left: 50%; transform: translateX(-50%); z-index: 82;
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 83;
     width: min(392px, calc(100vw - 20px));
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     background: linear-gradient(180deg, #FFFDF8 0%, #FFF2D6 100%);
@@ -467,6 +469,54 @@
     .card-die svg { width: 18px; height: 18px; }
     .turn-banner-text { font-size: 34px; padding: 12px 26px; }
   }
+
+  /* v0.3.1: Bank Fly Animation & Score Count-Up Bounce */
+  .bank-fly-pill {
+    position: fixed; left: 0; top: 0; z-index: 96; pointer-events: none;
+    padding: 5px 12px; border-radius: 999px;
+    font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: 0.4px; white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(34, 18, 6, 0.32);
+    will-change: transform, opacity;
+  }
+  .bank-fly-pill.is-player {
+    background: linear-gradient(180deg, #FFF7DF 0%, #F7D47A 100%);
+    color: #5C3408; border: 2px solid #D99726;
+  }
+  .bank-fly-pill.is-ai {
+    background: linear-gradient(180deg, #FFF2F0 0%, #F0C4BC 100%);
+    color: #7A2921; border: 2px solid #C46A5E;
+  }
+  .score-val.is-score-bounce { animation: scoreBounce 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes scoreBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.24); }
+    70% { transform: scale(0.96); }
+    100% { transform: scale(1); }
+  }
+  .score-card.is-score-bounce { animation: cardGlowBounce 0.46s ease-out; }
+  @keyframes cardGlowBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  /* v0.3.1: Audio Test Button & Diagnostics + Credits */
+  .audio-test-btn {
+    appearance: none; border: 1.5px solid #C89B54; border-radius: 999px;
+    background: linear-gradient(180deg, #FFF9EB 0%, #F4E1B8 100%);
+    color: var(--wood-dark); font-size: 12px; font-weight: 900;
+    padding: 6px 12px; cursor: pointer; flex-shrink: 0;
+  }
+  .audio-test-btn:active { transform: scale(0.96); }
+  .audio-diag-line {
+    font-size: 11px; color: var(--muted); font-weight: 700;
+    margin-top: 3px; font-variant-numeric: tabular-nums;
+  }
+  .credits-line {
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(130, 96, 56, 0.25);
+    font-size: 11px; color: var(--muted); line-height: 1.45; text-align: center;
+  }
 </style>
 </head>
 <body>
@@ -474,7 +524,7 @@
   <header class="topbar" id="topbar">
     <div class="brand">
       <span class="brand-title">天国骰子</span>
-      <span class="version-badge" id="version-badge">v0.3.0</span>
+      <span class="version-badge" id="version-badge">v0.3.1</span>
     </div>
     <div class="top-actions">
       <button type="button" class="top-btn" id="btn-rules">规则</button>
@@ -567,6 +617,7 @@
   <div class="tut-strip" id="tut-bottom"></div>
   <div class="tut-strip" id="tut-left"></div>
   <div class="tut-strip" id="tut-right"></div>
+  <div class="tut-info-catcher" id="tut-info-catcher" hidden></div>
   <div class="tut-spotlight" id="tut-spotlight"></div>
   <div class="tut-hand" id="tut-hand" aria-hidden="true">
     <svg viewBox="0 0 64 64" width="34" height="34">
@@ -624,6 +675,7 @@
       <p><strong>核心原则：</strong>只有 1 和 5 能单颗得分；2、3、4、6 必须凑成三条或顺子。</p>
       <p><strong>热骰子：</strong>6 颗全部作为得分骰留出后，可重掷全部 6 颗并继续累加。</p>
       <p><strong>特别说明：</strong>「三对」不是特殊组合。</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:6px;">实录骰子音效来源：Kenney Casino Audio (CC0, kenney.nl)</p>
     </div>
     <button type="button" class="full-btn" id="btn-open-scoring-card">查看图示计分卡</button>
   </div>
@@ -659,17 +711,25 @@
     <div class="setting-row">
       <div>
         <div class="setting-label">骰子音效</div>
-        <div class="setting-sub">轻柔木质摇骰与计分提示音</div>
+        <div class="setting-sub">实录木桌摇骰与计分提示音</div>
       </div>
       <div class="seg-group">
         <button type="button" class="seg-btn" id="sound-on">开启</button>
         <button type="button" class="seg-btn" id="sound-off">静音</button>
       </div>
     </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">声音诊断</div>
+        <div class="audio-diag-line" id="audio-diag-text">状态：未初始化 · 重建：否</div>
+      </div>
+      <button type="button" class="audio-test-btn" id="btn-test-sound">测试声音</button>
+    </div>
     <div class="setting-actions">
       <button type="button" class="full-btn" id="btn-replay-tutorial">重新看教学</button>
       <button type="button" class="full-btn is-primary" id="btn-restart-game">重新开始本局</button>
     </div>
+    <div class="credits-line">实录骰子音效：Kenney Casino Audio (CC0, kenney.nl)</div>
   </div>
 </div>
 
@@ -697,7 +757,7 @@
 // Pure Farkle (KCD rules) engine — shared between unit tests and standalone index.html
 const CONFIG = {
   appName: "天国骰子",
-  version: "0.3.0",
+  version: "0.3.1",
   diceCount: 6,
   targetScores: {
     standard: 4000,
@@ -747,6 +807,8 @@ const CONFIG = {
     bustHoldMs: 1350,
     toastMs: 2200,
     floatMs: 950,
+    bankFlyMs: 600,
+    bankCountUpMs: 500,
   },
   storageKeys: {
     tutorialDone: "dice-proto.tutorial.done.v1",
@@ -1067,49 +1129,250 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
 
 (function () {
-  // ---------- iOS Safari Bulletproof WebAudio Unlock & Synth ----------
-  let audioCtx = null;
-  let audioUnlocked = false;
-  let soundEnabled = true;
+  // ---------- iOS Safari Bulletproof WebAudio Recovery & Real CC0 Dice Samples ----------
+  // Portable Audio Manager (v0.3.1): getter-based AudioContext, auto-recreation on iOS
+  // interrupted/suspended/background return, silent-buffer unlock, and inlined CC0 samples.
+  const AUDIO_SAMPLES_B64 = {
+    shake: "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",
+    land: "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KQOXBp2t6yRuAKuaWRGfiGFAEwlBCsb+0loGPOFoHHOiiP/zYMSLHHG2fDTBhnxISok5ydaZcUul764ZWcU5QE/fck/Y+KuzEWX8XYj9IxOCOlnZTvD7G2PUhQVDq3M24GKnQai4bXsCQiebL3Vcls0a+AmGFseqhVbCwVOy5XAxZmsREhA4iAZyFKjGouk/89XpEirYJLPxMkFHNKNIfV1JVvibzQ53YuzJSB8yxgboZYb84ogz6XSyRFCwif/zYsSoG0HOfZTBhlSM+YkKHD9YRFgg0SSBNgKGKtINSRZE2iKNWJ2oeeHnHxqgMKIGCJ4q4qb3IKx2bPik9sLPa3Uqk44ISAKcewmh7mqRKvXBzOB+tw8wRaYSQTGs2mhFGpFlonQsxF3UiXXRIoJOko2B3Y4xyGFqRYgeHo3EoGerOxWa4qsGVZn8psEPidOJMYwVSyD/VZWQegb/82LEyx0BimjowYZcg09Ulu7UBqWRARSlxQbmfqoapmUljUVGetSnok+zdpDqjnnNGdk0ehRif4p3SSAgHJTrZQw1lMJfGej8XrxJstySBcEXOTGBWgREDa16aTm5ZBOCyJWlehhF74a+UqKwuxqg5J68AHnPDHRK0jLyKgplrqkHmoLd/c8UWx8b4f0vsYgX4ZuxafebYxUMfkTM//NgxOchO/pZQnmEfQjaOJZyIzIj8hTHEbDG91n85/w2kZY8Q6lsOOpfS4fGYJ3x9obS7SpMQU1FLL0gmIaGKgrBZqNU87bhmU43M7N25vLf69EiWuYSE+ckxmp/zaOx2JAsq0Slh27zZotHO5zJHKsjFTmTJsSbOM4oc7PjV/ROYMgQNybqMaqX8Fbivy9qKAUueSrShz4WsZj6//NixPEiS9ZMSMJGfX4Vx5RuUSJA9lckWqBoCutEQ6p8qGg6MbfB1ahG6NBWqjJmDNkwWKCxbTynG8cR+qFlkPAMFBRqAMlLc0iUFAoYlcEVAyRphI1FnIqJacuXIwStGiwCWicAkyJ15T4+ORgKFLRO2cam2Yr9/5auaRavrtrV/r5TEnkFuTUe1Pk56Suc2tynR/rGrf68vNbMy//zYsTzIOKaQDTBhtxtJaaRIwArLhKZnKr/9tajdbX7V5/Z5ZJ8nOzzlf+Z/rX/nK2c/8nLnEolhFSVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/82LE/ycr5fwAy8wNVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NgxHAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+  };
 
-  function unlockAudioSync() {
-    if (!soundEnabled) return null;
+  let audioCtx = null;
+  let soundEnabled = true;
+  let audioNeedsRecovery = false;
+  let audioRecreatedCount = 0;
+  let audioWatchdogTimer = null;
+  const decodedSamples = { ctx: null, shake: null, land: null, decoding: false, ready: false };
+
+  function b64ToArrayBuffer(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function playSilentBuffer(ctx) {
+    if (!ctx) return;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
+      const silent = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {}
+  }
+
+  function decodeSampleBuffers(ctx) {
+    if (!ctx || (decodedSamples.ctx === ctx && (decodedSamples.decoding || decodedSamples.ready))) return;
+    decodedSamples.ctx = ctx;
+    decodedSamples.shake = null;
+    decodedSamples.land = null;
+    decodedSamples.decoding = true;
+    decodedSamples.ready = false;
+
+    const decodeOne = (b64) => new Promise((resolve) => {
+      try {
+        const ab = b64ToArrayBuffer(b64);
+        const p = ctx.decodeAudioData(ab, (buf) => resolve(buf), () => resolve(null));
+        if (p && typeof p.then === "function") p.then(resolve, () => resolve(null));
+      } catch {
+        resolve(null);
+      }
+    });
+
+    Promise.all([decodeOne(AUDIO_SAMPLES_B64.shake), decodeOne(AUDIO_SAMPLES_B64.land)]).then(([shakeBuf, landBuf]) => {
+      if (decodedSamples.ctx !== ctx) return;
+      decodedSamples.shake = shakeBuf;
+      decodedSamples.land = landBuf;
+      decodedSamples.decoding = false;
+      decodedSamples.ready = Boolean(shakeBuf && landBuf);
+      updateAudioDiagUi();
+    });
+  }
+
+  function attachCtxStateListener(ctx) {
+    if (!ctx) return;
+    try {
+      ctx.onstatechange = () => {
+        if (audioCtx !== ctx) return;
+        if (ctx.state !== "running") {
+          audioNeedsRecovery = true;
+        }
+        updateAudioDiagUi();
+      };
+    } catch {}
+  }
+
+  function recreateAudioCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (audioCtx) {
+      try { audioCtx.onstatechange = null; } catch {}
+      try { audioCtx.close().catch(() => {}); } catch {}
+      audioRecreatedCount++;
+    }
+    try {
+      audioCtx = new AC();
+      attachCtxStateListener(audioCtx);
+      audioNeedsRecovery = false;
+      decodedSamples.ctx = null;
+      decodedSamples.shake = null;
+      decodedSamples.land = null;
+      decodedSamples.decoding = false;
+      decodedSamples.ready = false;
+      playSilentBuffer(audioCtx);
+      if (audioCtx.state !== "running") {
+        try { audioCtx.resume(); } catch {}
+      }
+      decodeSampleBuffers(audioCtx);
+      scheduleResumeWatchdog(audioCtx);
+      updateAudioDiagUi();
+      return audioCtx;
+    } catch {
+      audioCtx = null;
+      updateAudioDiagUi();
+      return null;
+    }
+  }
+
+  function scheduleResumeWatchdog(ctx) {
+    if (audioWatchdogTimer) clearTimeout(audioWatchdogTimer);
+    audioWatchdogTimer = setTimeout(() => {
+      audioWatchdogTimer = null;
+      if (audioCtx === ctx && ctx.state !== "running") {
+        // Still stuck in suspended/interrupted -> force recreate on next gesture
+        audioNeedsRecovery = true;
+        updateAudioDiagUi();
+      }
+    }, 150);
+  }
+
+  function ensureAudioRunning(fromGesture) {
+    if (!soundEnabled) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
       if (!audioCtx) {
         audioCtx = new AC();
+        attachCtxStateListener(audioCtx);
+        decodeSampleBuffers(audioCtx);
       }
-      if (audioCtx.state !== "running") {
-        // Call resume synchronously inside touchend/click gesture (never after await)
-        audioCtx.resume();
+
+      const st = audioCtx.state;
+      if (fromGesture) {
+        // If marked for recovery, closed, or stuck in iOS "interrupted", recreate cleanly inside this gesture
+        if (audioNeedsRecovery || st === "closed" || st === "interrupted") {
+          return recreateAudioCtx();
+        }
+        if (st !== "running") {
+          // Call resume synchronously inside the gesture and play a 1-sample silent buffer
+          try { audioCtx.resume(); } catch {}
+          playSilentBuffer(audioCtx);
+          scheduleResumeWatchdog(audioCtx);
+        } else {
+          playSilentBuffer(audioCtx);
+        }
+        if (decodedSamples.ctx !== audioCtx || (!decodedSamples.ready && !decodedSamples.decoding)) {
+          decodeSampleBuffers(audioCtx);
+        }
+      } else if (st !== "running" && st !== "closed") {
+        try { audioCtx.resume(); } catch {}
       }
-      if (!audioUnlocked) {
-        const silent = audioCtx.createBuffer(1, 1, 22050);
-        const src = audioCtx.createBufferSource();
-        src.buffer = silent;
-        src.connect(audioCtx.destination);
-        src.start(0);
-        audioUnlocked = true;
-      }
+      updateAudioDiagUi();
       return audioCtx;
     } catch {
       return null;
     }
   }
 
-  // Unlock synchronously on touchend & click (capture phase), plus resume on visibilitychange
-  window.addEventListener("touchend", unlockAudioSync, { capture: true, passive: true });
-  window.addEventListener("click", unlockAudioSync, { capture: true, passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && soundEnabled && audioCtx && audioCtx.state !== "running") {
-      try { audioCtx.resume(); } catch {}
+  function getAudioCtx() {
+    return ensureAudioRunning(false);
+  }
+
+  function getAudioDiagnostics() {
+    return {
+      state: audioCtx ? audioCtx.state : "uninitialized",
+      soundEnabled,
+      needsRecovery: audioNeedsRecovery,
+      recreatedCount: audioRecreatedCount,
+      wasRecreated: audioRecreatedCount > 0,
+      samplesReady: decodedSamples.ready,
+    };
+  }
+
+  function updateAudioDiagUi() {
+    const el = document.getElementById("audio-diag-text");
+    if (!el) return;
+    const d = getAudioDiagnostics();
+    const recText = d.wasRecreated ? "是(" + d.recreatedCount + "次)" : "否";
+    const smpText = d.samplesReady ? "实录就绪" : "合成回退";
+    el.textContent = "状态：" + d.state + " · 重建：" + recText + " · " + smpText;
+  }
+
+  function onAudioGesture() {
+    ensureAudioRunning(true);
+  }
+
+  function markAudioNeedsRecovery() {
+    if (audioCtx) {
+      audioNeedsRecovery = true;
+      if (soundEnabled && audioCtx.state !== "closed") {
+        try { audioCtx.resume(); } catch {}
+      }
     }
+    updateAudioDiagUi();
+  }
+
+  // Capture-phase pointerdown + touchend + click unlock/recovery
+  window.addEventListener("pointerdown", onAudioGesture, { capture: true, passive: true });
+  window.addEventListener("touchend", onAudioGesture, { capture: true, passive: true });
+  window.addEventListener("click", onAudioGesture, { capture: true, passive: true });
+
+  // Lifecycle return listeners: visibilitychange, pageshow (incl. bfcache persisted), focus
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") markAudioNeedsRecovery();
   });
+  window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted || document.visibilityState === "visible") markAudioNeedsRecovery();
+  });
+  window.addEventListener("focus", () => {
+    markAudioNeedsRecovery();
+  });
+
+  function playSampleBuffer(key, gainVal, playbackRate, maxDurSec) {
+    if (!soundEnabled) return false;
+    const ctx = getAudioCtx();
+    if (!ctx || decodedSamples.ctx !== ctx) return false;
+    const buf = decodedSamples[key];
+    if (!buf) return false;
+    try {
+      const src = ctx.createBufferSource();
+      const g = ctx.createGain();
+      src.buffer = buf;
+      src.playbackRate.value = playbackRate || 1.0;
+      g.gain.setValueAtTime(gainVal, ctx.currentTime);
+      if (maxDurSec && maxDurSec < buf.duration / (playbackRate || 1.0)) {
+        const endAt = ctx.currentTime + maxDurSec;
+        g.gain.setValueAtTime(gainVal, Math.max(ctx.currentTime, endAt - 0.05));
+        g.gain.exponentialRampToValueAtTime(0.0001, endAt);
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.start(0);
+        src.stop(endAt + 0.01);
+      } else {
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.start(0);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function playTone(type, freqStart, freqEnd, gainVal, delaySec, durSec) {
     if (!soundEnabled) return;
-    const ctx = unlockAudioSync();
+    const ctx = getAudioCtx();
     if (!ctx) return;
     try {
       const now = ctx.currentTime + (delaySec || 0);
@@ -1130,13 +1393,23 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     } catch {}
   }
 
-  function sfxRoll() {
-    // Multi-tap wooden dice clatter
-    const taps = [
-      [0.00, 360, 0.075], [0.07, 470, 0.065], [0.15, 310, 0.08],
-      [0.24, 520, 0.07],  [0.34, 390, 0.075], [0.46, 440, 0.06], [0.56, 330, 0.055],
-    ];
-    taps.forEach(([d, f, g]) => playTone("triangle", f, f * 0.45, g, d, 0.055));
+  function sfxRollSynth(isAi) {
+    const scale = isAi ? 0.72 : 1.0;
+    const taps = isAi
+      ? [[0.00, 380, 0.06], [0.09, 460, 0.055], [0.19, 340, 0.06], [0.30, 420, 0.05]]
+      : [
+          [0.00, 360, 0.075], [0.07, 470, 0.065], [0.15, 310, 0.08],
+          [0.24, 520, 0.07],  [0.34, 390, 0.075], [0.46, 440, 0.06], [0.56, 330, 0.055],
+        ];
+    taps.forEach(([d, f, g]) => playTone("triangle", f, f * 0.45, g * scale, d, 0.055));
+  }
+  function sfxDiceShake(isAi) {
+    const ok = playSampleBuffer("shake", isAi ? 0.52 : 0.78, isAi ? 1.16 : 1.0, isAi ? 0.34 : 0.52);
+    if (!ok) sfxRollSynth(isAi);
+  }
+  function sfxDiceLand(isAi) {
+    const ok = playSampleBuffer("land", isAi ? 0.58 : 0.85, isAi ? 1.12 : 1.0, isAi ? 0.42 : 0.62);
+    if (!ok) playTone("triangle", isAi ? 330 : 290, 140, isAi ? 0.055 : 0.075, 0, 0.08);
   }
   function sfxScore(isCombo) {
     if (isCombo) {
@@ -1186,6 +1459,14 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       playTone("triangle", 349.23, 330, 0.08, 0, 0.18);
       playTone("triangle", 293.66, 261.63, 0.08, 0.16, 0.28);
     }
+  }
+  function sfxTest() {
+    ensureAudioRunning(true);
+    playTone("sine", 587.33, 587.33, 0.1, 0, 0.1);
+    playTone("sine", 880, 880, 0.1, 0.09, 0.16);
+    setTimeout(() => { sfxDiceLand(false); }, 180);
+    updateAudioDiagUi();
+    setTimeout(updateAudioDiagUi, 180);
   }
 
   // ---------- Pure SVG Die Faces (Zero Emoji) ----------
@@ -1246,6 +1527,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   const elTutBottom = document.getElementById("tut-bottom");
   const elTutLeft = document.getElementById("tut-left");
   const elTutRight = document.getElementById("tut-right");
+  const elTutInfoCatcher = document.getElementById("tut-info-catcher");
   const elTutSpot = document.getElementById("tut-spotlight");
   const elTutHand = document.getElementById("tut-hand");
   const elTutBar = document.getElementById("tut-bar");
@@ -1437,6 +1719,8 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   function clearAllTimers() {
     for (const id of state.timers) clearTimeout(id);
     state.timers = [];
+    bankAnimActive = false;
+    const oldPill = document.getElementById('bank-fly-pill'); if (oldPill) oldPill.remove();
   }
   function later(fn, ms) {
     const id = setTimeout(() => {
@@ -1488,19 +1772,22 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   // Target: 4000 (standard). Every single die & AI turn is preset!
   // Sequence of scripted player actions (each entry defines the exact single allowed target + 1 short line):
   const TUTORIAL_SCRIPT = [
-    // Turn 1: Single 1, Single 5, 1+5, Continue vs Bank, Bust -> AI Turn 1
+    // Turn 1: Single 1, Single 5, Turn-Score Card Info, Continue vs Bank, Bust -> AI Total Info -> AI Turn 1
     { type: "throw", text: "教学局目标 4000 分：先点「扔骰子」投出第一把" },
     { type: "die", index: 0, text: "单个 1 得 100 分：点选发光的 1" },
     { type: "die", index: 1, text: "单个 5 得 50 分：再点 5，凑成 1 + 5 = 150 分" },
+    { type: "info", targetId: "turn-score-panel", text: "这一回合攒到的分，收手才会存进总分，爆掉就清零" },
     { type: "roll", text: "现在可「收手存分」保底，这里先点「继续扔」搏更高分" },
     { type: "bust", text: "没掷出得分骰就会爆掉，本回合 150 分清零，点这里换对方" },
+    { type: "info", targetId: "card-ai", side: "ai", text: "这是对方的总分" },
 
-    // Turn 3 (after AI busts): Three of a kind (Three 4s = 400)
+    // Turn 3 (after AI busts): Three of a kind (Three 4s = 400) -> Bank -> Player Total Info
     { type: "throw", text: "对方爆掉了！点「扔骰子」开始你的回合" },
     { type: "die", index: 0, text: "4 不能单独得分，要点齐三个：先点第 1 颗 4" },
     { type: "die", index: 1, text: "还差一颗 4 才算分：继续点第 2 颗 4" },
     { type: "die", index: 2, text: "点第 3 颗 4，三颗一起变绿凑成「三个 4：400 分」" },
     { type: "bank", text: "点「收手存分」，把这 400 分稳稳存入我方总分" },
+    { type: "info", targetId: "card-player", text: "存进来的分不会丢，先到 4000 分的人赢" },
 
     // Turn 5 (after AI banks 200): Three 1s = 1000
     { type: "throw", text: "点「扔骰子」，看看下一把大牌" },
@@ -1562,6 +1849,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     idx: 0,
     aiMoveCursor: 0,
     justWonTutorial: false,
+    onInfoDismiss: null,
   };
 
   function currentTutStep() {
@@ -1576,10 +1864,27 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
 
   function hideTutorialSpotlight() {
     elTutLayer.hidden = true;
+    elTutInfoCatcher.hidden = true;
+  }
+
+  function dismissTutInfo() {
+    const step = currentTutStep();
+    if (!tutorial.active || !step || step.type !== "info") return;
+    elTutInfoCatcher.hidden = true;
+    advanceTut();
+    const cb = tutorial.onInfoDismiss;
+    tutorial.onInfoDismiss = null;
+    if (cb) {
+      hideTutorialSpotlight();
+      cb();
+    } else {
+      renderAll();
+    }
   }
 
   function getTutorialTarget(step) {
     if (!step) return null;
+    if (step.type === "info") return document.getElementById(step.targetId) || null;
     if (step.type === "throw") return elBtnThrowStart;
     if (step.type === "die") return elDiceGrid.children[step.index] || null;
     if (step.type === "roll") return elBtnRoll;
@@ -1589,10 +1894,13 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
 
   function renderTutorialSpotlight() {
+    const step = currentTutStep();
+    const allowAiInfo = step && step.type === "info" && step.side === "ai" && state.phase === "tut_info";
     if (
       !tutorial.active ||
-      state.turn !== "player" ||
+      (!allowAiInfo && state.turn !== "player") ||
       state.phase === "rolling" ||
+      state.phase === "banking" ||
       state.phase === "turn_banner" ||
       state.phase === "gameover" ||
       !elRulesModal.hidden ||
@@ -1603,7 +1911,6 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
       hideTutorialSpotlight();
       return;
     }
-    const step = currentTutStep();
     const target = getTutorialTarget(step);
     if (!step || !target) {
       hideTutorialSpotlight();
@@ -1633,11 +1940,22 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elTutLeft.style.left = "0px"; elTutLeft.style.top = top + "px"; elTutLeft.style.width = left + "px"; elTutLeft.style.height = height + "px";
     elTutRight.style.left = right + "px"; elTutRight.style.top = top + "px"; elTutRight.style.width = Math.max(0, vw - right) + "px"; elTutRight.style.height = height + "px";
 
+    if (step.type === "info") {
+      elTutInfoCatcher.style.top = topbarBottom + "px";
+      elTutInfoCatcher.hidden = false;
+    } else {
+      elTutInfoCatcher.hidden = true;
+    }
+
     elTutSpot.style.left = left + "px"; elTutSpot.style.top = top + "px"; elTutSpot.style.width = width + "px"; elTutSpot.style.height = height + "px";
 
-    // Pointing hand cursor right on the lower-right of the highlighted target
-    const handX = Math.min(vw - 38, Math.max(8, Math.round(left + width * 0.56)));
-    const handY = Math.min(vh - 38, Math.max(topbarBottom + 4, Math.round(top + height * 0.58)));
+    // Pointing hand cursor: for info steps on score cards, place near bottom-right corner without covering score digits
+    const handX = step.type === "info"
+      ? Math.min(vw - 38, Math.max(8, Math.round(right - 28)))
+      : Math.min(vw - 38, Math.max(8, Math.round(left + width * 0.56)));
+    const handY = step.type === "info"
+      ? Math.min(vh - 38, Math.max(topbarBottom + 4, Math.round(bottom - 10)))
+      : Math.min(vh - 38, Math.max(topbarBottom + 4, Math.round(top + height * 0.58)));
     elTutHand.style.left = handX + "px";
     elTutHand.style.top = handY + "px";
 
@@ -1645,6 +1963,13 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     elTutLayer.hidden = false;
 
     const barH = elTutBar.offsetHeight || 54;
+    if (step.type === "info") {
+      // Always place below the spotlighted score card + hand with generous clearance (zero overlap)
+      const belowY = Math.min(vh - barH - 6, bottom + 26);
+      elTutBar.style.top = Math.round(belowY) + "px";
+      return;
+    }
+
     const gridRect = elDiceGrid.hidden ? { top: 0, bottom: 0, height: 0 } : elDiceGrid.getBoundingClientRect();
     const trayRect = elDiceTray.getBoundingClientRect();
     const overlapsDice = (y) => gridRect.height > 0 && !(y + barH <= gridRect.top - 6 || y >= gridRect.bottom + 6);
@@ -1682,9 +2007,25 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     });
   }
 
+  elTutInfoCatcher.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    dismissTutInfo();
+  });
+  elTutBar.addEventListener("click", (ev) => {
+    if (ev.target === elTutSkip) return;
+    const step = currentTutStep();
+    if (step && step.type === "info") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      dismissTutInfo();
+    }
+  });
+
   function skipTutorialToNormal() {
     tutorial.active = false;
     tutorial.justWonTutorial = false;
+    tutorial.onInfoDismiss = null;
     queuedRolls = [];
     elScoringCardModal.hidden = true;
     hideTutorialSpotlight();
@@ -1732,6 +2073,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     tutorial.active = true;
     tutorial.idx = 0;
     tutorial.aiMoveCursor = 0;
+    tutorial.onInfoDismiss = null;
     tutorial.justWonTutorial = false;
 
     state.targetScore = CONFIG.targetScores.tutorial;
@@ -1911,6 +2253,108 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
 
   // ---------- Turn Start & Rolling ----------
+  // ---------- Bank Fly + Total Score Count-Up Animation (v0.3.1) ----------
+  let bankAnimActive = false;
+
+  function prefersReducedMotion() {
+    try { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+    catch { return false; }
+  }
+
+  function runTotalCountUp(side, oldScore, newScore, onDone) {
+    const scoreEl = side === "player" ? elScorePlayer : elScoreAi;
+    const barEl = side === "player" ? elBarPlayer : elBarAi;
+    const cardEl = side === "player" ? elCardPlayer : elCardAi;
+
+    sfxBank();
+    scoreEl.classList.remove("is-score-bounce");
+    cardEl.classList.remove("is-score-bounce");
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add("is-score-bounce");
+    cardEl.classList.add("is-score-bounce");
+
+    const dur = CONFIG.timing.bankCountUpMs || 500;
+    const startAt = performance.now();
+    const stepFrame = (now) => {
+      if (!bankAnimActive) return;
+      const t = Math.min(1, (now - startAt) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = Math.round(oldScore + (newScore - oldScore) * eased);
+      scoreEl.textContent = String(cur);
+      barEl.style.width = Math.min(100, (cur / state.targetScore) * 100) + "%";
+      if (t < 1) {
+        requestAnimationFrame(stepFrame);
+      } else {
+        scoreEl.textContent = String(newScore);
+        barEl.style.width = Math.min(100, (newScore / state.targetScore) * 100) + "%";
+        bankAnimActive = false;
+        later(() => {
+          scoreEl.classList.remove("is-score-bounce");
+          cardEl.classList.remove("is-score-bounce");
+        }, 120);
+        onDone();
+      }
+    };
+    requestAnimationFrame(stepFrame);
+  }
+
+  function animateBankTransfer(side, oldScore, newScore, gained, onDone) {
+    bankAnimActive = true;
+    state.phase = "banking";
+    hideTutorialSpotlight();
+
+    if (prefersReducedMotion()) {
+      runTotalCountUp(side, oldScore, newScore, onDone);
+      return;
+    }
+
+    const fromRect = elTurnScoreVal.getBoundingClientRect();
+    const toEl = side === "player" ? elScorePlayer : elScoreAi;
+    const toRect = toEl.getBoundingClientRect();
+
+    const sx = fromRect.left + fromRect.width / 2;
+    const sy = fromRect.top + fromRect.height / 2;
+    const ex = toRect.left + toRect.width / 2;
+    const ey = toRect.top + toRect.height / 2;
+    // Slight arc bowing outward toward the center/side
+    const cx = (sx + ex) / 2 + (side === "player" ? -28 : 28);
+    const cy = Math.min(sy, ey) - 24;
+
+    const pill = document.createElement("div");
+    pill.className = "bank-fly-pill " + (side === "player" ? "is-player" : "is-ai");
+    pill.id = "bank-fly-pill";
+    pill.textContent = "+" + gained;
+    document.body.appendChild(pill);
+
+    const dur = CONFIG.timing.bankFlyMs || 600;
+    const startAt = performance.now();
+
+    const tick = (now) => {
+      if (!bankAnimActive) {
+        pill.remove();
+        return;
+      }
+      const t = Math.min(1, (now - startAt) / dur);
+      // Smooth easeInOutCubic
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const omt = 1 - e;
+      const x = omt * omt * sx + 2 * omt * e * cx + e * e * ex;
+      const y = omt * omt * sy + 2 * omt * e * cy + e * e * ey;
+      const scale = 1.12 - 0.42 * e;
+      const opacity = t > 0.88 ? Math.max(0, 1 - (t - 0.88) / 0.12) : 1;
+      pill.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      pill.style.opacity = String(opacity);
+
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        pill.remove();
+        runTotalCountUp(side, oldScore, newScore, onDone);
+      }
+    };
+    requestAnimationFrame(tick);
+  }
+
   function enterPlayerTurnStart() {
     state.turn = "player";
     state.turnScore = 0;
@@ -1937,6 +2381,20 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     state.isHotDiceTurn = false;
     elBustBanner.hidden = true;
     showTurnBanner("ai", () => {
+      const step = currentTutStep();
+      if (tutorial.active && step && step.type === "info" && step.targetId === "card-ai") {
+        tutorial.onInfoDismiss = () => {
+          beginRoll(CONFIG.diceCount);
+        };
+        // Wait for the 220ms fade-out of 「对方回合」 to finish before spotlighting opponent's total
+        later(() => {
+          if (tutorial.active && state.turn === "ai") {
+            state.phase = "tut_info";
+            renderAll();
+          }
+        }, 240);
+        return;
+      }
       beginRoll(CONFIG.diceCount);
     });
   }
@@ -1963,7 +2421,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     const finalDice = nextRollValues(count);
     state.currentDice = rollDice(count, Math.random);
     renderAll();
-    sfxRoll();
+    sfxDiceShake(state.turn === "ai");
 
     const startAt = performance.now();
     const tick = () => {
@@ -1982,6 +2440,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
   }
 
   function finishRoll() {
+    sfxDiceLand(state.turn === "ai");
     const canScore = hasScoringCombination(state.currentDice);
     if (!canScore) {
       state.phase = "bust";
@@ -2131,18 +2590,35 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     if (!sel.valid) return;
 
     const gained = state.turnScore + sel.score;
-    state.playerScore += gained;
+    const oldScore = state.playerScore;
+    const newScore = oldScore + gained;
+    state.playerScore = newScore;
     state.turnScore = 0;
     state.keptDice = [];
     state.isHotDiceTurn = false;
-    sfxBank();
+    state.selectedIndices = new Set();
+    renderKeptDice();
+    elTurnScoreVal.textContent = "0 分";
+    elBtnRoll.disabled = true;
+    elBtnBank.disabled = true;
     showToast("收手存分 +" + gained + " 分");
 
-    if (state.playerScore >= state.targetScore) {
-      endGame("player");
-      return;
-    }
-    enterAiTurnStart();
+    animateBankTransfer("player", oldScore, newScore, gained, () => {
+      if (state.playerScore >= state.targetScore) {
+        endGame("player");
+        return;
+      }
+      const nextStep = currentTutStep();
+      if (tutorial.active && nextStep && nextStep.type === "info" && nextStep.targetId === "card-player") {
+        state.phase = "tut_info";
+        tutorial.onInfoDismiss = () => {
+          enterAiTurnStart();
+        };
+        renderAll();
+        return;
+      }
+      enterAiTurnStart();
+    });
   }
 
   elBtnRoll.addEventListener("click", commitSelectionAndContinue);
@@ -2194,17 +2670,22 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
               elTrayStatus.textContent = "对方决定收手 +" + state.turnScore;
               later(() => {
                 if (state.turn !== "ai") return;
-                state.aiScore += state.turnScore;
+                const gained = state.turnScore;
+                const oldScore = state.aiScore;
+                const newScore = oldScore + gained;
+                state.aiScore = newScore;
                 state.turnScore = 0;
                 state.keptDice = [];
                 state.isHotDiceTurn = false;
-                sfxBank();
-                renderScoreboard();
-                if (!tutorial.active && state.aiScore >= state.targetScore) {
-                  endGame("ai");
-                  return;
-                }
-                enterPlayerTurnStart();
+                renderKeptDice();
+                elTurnScoreVal.textContent = "0 分";
+                animateBankTransfer("ai", oldScore, newScore, gained, () => {
+                  if (!tutorial.active && state.aiScore >= state.targetScore) {
+                    endGame("ai");
+                    return;
+                  }
+                  enterPlayerTurnStart();
+                });
               }, CONFIG.ai.decideDelayMs);
             } else {
               if (remaining === 0) {
@@ -2358,6 +2839,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     soundEnabled = false; saveSettings(); syncSettingsUi();
   });
 
+  document.getElementById("btn-test-sound").addEventListener("click", () => { sfxTest(); });
   document.getElementById("btn-replay-tutorial").addEventListener("click", beginTutorialIntro);
   document.getElementById("btn-restart-game").addEventListener("click", () => startNewGame(false));
   elBtnPlayAgain.addEventListener("click", () => startNewGame(false));
@@ -2369,6 +2851,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
     setSeed(seed) { rng = createSeededRng(seed); },
     setNextRolls(rolls) { queuedRolls = rolls.map((r) => r.slice()); },
     getAudioState() { return audioCtx ? audioCtx.state : "uninitialized"; },
+    getAudioDiagnostics,
     getState() {
       return {
         version: CONFIG.version,
@@ -2387,6 +2870,7 @@ function chooseAiMove(dice, turnScore, aiTotal, targetScore) {
         tutorialActive: tutorial.active,
         tutorialIdx: tutorial.idx,
         tutorialStep: currentTutStep(),
+        bankAnimActive,
       };
     },
   };
