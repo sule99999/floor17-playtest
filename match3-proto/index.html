@@ -164,8 +164,12 @@ html, body {
   font-size: 13px; font-weight: 900; color: #FFFDF8;
   background: #48A85A; border: 1.5px solid #FFF8E8;
   border-radius: 999px; padding: 0 5px; line-height: 1.3;
-  pointer-events: none; z-index: 10;
-  animation: goalPlusUp 0.65s ease-out forwards;
+  white-space: nowrap;
+  pointer-events: none; z-index: 30;
+  animation: goalPlusUp 0.68s ease-out forwards;
+}
+.goal-plus-pop.flip-left {
+  left: auto; right: 50%; margin-left: 0; margin-right: 14px;
 }
 @keyframes goalPlusUp {
   0% { opacity: 0; transform: translateY(6px) scale(0.7); }
@@ -369,7 +373,7 @@ html, body {
 <body>
 <div id="app">
   <header class="topbar">
-    <span class="ver-badge" id="verBadge">v0.4.6</span>
+    <span class="ver-badge" id="verBadge">v0.4.7</span>
     <div class="top-actions">
       <button class="icon-btn" id="btnHowTo" aria-label="玩法教学">玩法</button>
       <button class="icon-btn" id="btnLevels" aria-label="选关">
@@ -506,7 +510,7 @@ html, body {
 <script>
 // ==================== 1. CONFIG & ASSETS ====================
 const CONFIG = {
-  "version": "v0.4.6",
+  "version": "v0.4.7",
   "storagePrefix": "match3-proto.",
   "tutorialKeyVersion": "tutSeen.v2",
   "grid": {
@@ -605,12 +609,14 @@ const CONFIG = {
     "collectFlyMs": 560,
     "collectFloatDy": 26,
     "flyMs": 1120,
-    "endBonusBannerHoldMs": 650,
-    "endBonusConvertMs": 190,
-    "endBonusFireGapMs": 260,
-    "endBonusMaxRockets": 6,
+    "endBonusBannerHoldMs": 500,
+    "endBonusFullPaceCount": 3,
+    "endBonusConvertMs": 150,
+    "endBonusConvertFloorMs": 36,
+    "endBonusFireGapMs": 195,
+    "endBonusFireGapFloorMs": 48,
     "endBonusMaxCascadeSteps": 2,
-    "endBonusMaxMs": 5600,
+    "endBonusMaxMs": 3800,
     "starPopDelayMs": 250
   },
   "economy": {
@@ -1912,17 +1918,60 @@ function updateGoalChip(tileType, delta = 1) {
   setTimeout(() => refs.chip.classList.remove("pop"), 170);
 
   if (delta > 0) {
-    const slot = ((refs.popSeq || 0) % 4);
-    refs.popSeq = (refs.popSeq || 0) + 1;
-    const dx = (slot % 2) * 20;
-    const dy = Math.floor(slot / 2) * -15;
-    const pop = document.createElement("span");
-    pop.className = "goal-plus-pop";
-    pop.style.marginLeft = (14 + dx) + "px";
-    pop.style.top = (-6 + dy) + "px";
-    pop.textContent = "+" + delta;
-    refs.chip.appendChild(pop);
-    setTimeout(() => pop.remove(), 700);
+    const nowMs = performance.now();
+    const clampPop = (el) => {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+      const bar = elGoalsWrap.getBoundingClientRect();
+      const pr = el.getBoundingClientRect();
+      const maxR = Math.min(vw - 6, bar.right - 2);
+      const minL = Math.max(6, bar.left + 2);
+      let shiftX = 0;
+      if (pr.right > maxR) shiftX = maxR - pr.right;
+      else if (pr.left < minL) shiftX = minL - pr.left;
+      if (shiftX !== 0) {
+        el.style.left = (el.offsetLeft + shiftX) + "px";
+        el.style.right = "auto";
+        el.style.marginLeft = "0px";
+        el.style.marginRight = "0px";
+      }
+    };
+    const spawnPop = (amt) => {
+      const chips = Array.from(elGoalsWrap.children);
+      const isRightmost = chips.length > 1 && chips[chips.length - 1] === refs.chip;
+      const pop = document.createElement("span");
+      pop.className = "goal-plus-pop" + (isRightmost ? " flip-left" : "");
+      pop.textContent = "+" + amt;
+      refs.chip.appendChild(pop);
+      clampPop(pop);
+      refs.activePop = pop;
+      refs.activePopVal = amt;
+      refs.activePopAt = performance.now();
+      clearTimeout(refs.activePopTimer);
+      refs.activePopTimer = setTimeout(() => {
+        pop.remove();
+        if (refs.activePop === pop) { refs.activePop = null; refs.activePopVal = 0; }
+      }, 700);
+    };
+    if (refs.activePop && refs.activePop.isConnected && (nowMs - (refs.activePopAt || 0)) < 190) {
+      refs.activePopVal = (refs.activePopVal || 0) + delta;
+      refs.activePop.textContent = "+" + refs.activePopVal;
+      refs.activePopAt = nowMs;
+      refs.activePop.style.animation = "none";
+      void refs.activePop.offsetWidth;
+      refs.activePop.style.animation = "";
+      clampPop(refs.activePop);
+      clearTimeout(refs.activePopTimer);
+      const curPop = refs.activePop;
+      refs.activePopTimer = setTimeout(() => {
+        curPop.remove();
+        if (refs.activePop === curPop) { refs.activePop = null; refs.activePopVal = 0; }
+      }, 700);
+    } else {
+      const wait = Math.max(0, ((refs.lastPopScheduledAt || 0) + 180) - nowMs);
+      refs.lastPopScheduledAt = nowMs + wait;
+      if (wait === 0) spawnPop(delta);
+      else setTimeout(() => spawnPop(delta), wait);
+    }
   }
 }
 
@@ -2713,14 +2762,24 @@ async function sleepBonus(ms, deadline) {
 async function runEndBonusSequence(origMovesLeft) {
   state.endBonusActive = true;
   state.endBonusSkipped = false;
-  const count = Math.min(origMovesLeft, CONFIG.timing.endBonusMaxRockets || 6);
-  const deadline = performance.now() + (CONFIG.timing.endBonusMaxMs || 5600);
-  const bannerMsg = origMovesLeft > 0
-    ? "过关！剩余 " + origMovesLeft + " 步变成火箭"
-    : "过关！食材备齐啦！";
-  showCallout(bannerMsg, Math.max(2400, CONFIG.timing.endBonusMaxMs || 5600), true);
+  const tCfg = CONFIG.timing;
+  const count = Math.max(0, origMovesLeft);
+  const maxMs = tCfg.endBonusMaxMs || 3800;
+  const bannerHoldMs = tCfg.endBonusBannerHoldMs || 500;
+  const fullPace = tCfg.endBonusFullPaceCount || 3;
+  const baseConvert = tCfg.endBonusConvertMs || 150;
+  const floorConvert = tCfg.endBonusConvertFloorMs || 36;
+  const baseFire = tCfg.endBonusFireGapMs || 195;
+  const floorFire = tCfg.endBonusFireGapFloorMs || 48;
 
-  if (origMovesLeft > 0 && !seenTips.has("end_bonus_explain")) {
+  const tStart = performance.now();
+  const deadline = tStart + maxMs;
+  const bannerMsg = count > 0
+    ? "过关！剩余 " + count + " 步变成火箭"
+    : "过关！食材备齐啦！";
+  showCallout(bannerMsg, Math.max(2400, maxMs), true);
+
+  if (count > 0 && !seenTips.has("end_bonus_explain")) {
     seenTips.add("end_bonus_explain");
     saveJson("tips", [...seenTips]);
     activeTipKey = "end_bonus_explain";
@@ -2728,9 +2787,20 @@ async function runEndBonusSequence(origMovesLeft) {
     elTipToast.classList.remove("hidden");
   }
 
+  let rocketsConverted = 0;
+  let rocketsFired = 0;
   try {
-    if (!(await sleepBonus(CONFIG.timing.endBonusBannerHoldMs || 650, deadline))) return;
+    if (!(await sleepBonus(bannerHoldMs, deadline))) return;
     if (count <= 0) return;
+
+    // Fit ALL 'count' rockets inside maxMs by speeding up smoothly after the first 'fullPace' rockets
+    const availMs = Math.max(600, maxMs - bannerHoldMs - 140);
+    const rawStep = (i, base, floor) => i < fullPace ? base : Math.max(floor, Math.round(base * Math.pow(0.72, i - fullPace + 1)));
+    let estTotal = 0;
+    for (let i = 0; i < count; i++) estTotal += rawStep(i, baseConvert, floorConvert) + rawStep(i, baseFire, floorFire);
+    const speedScale = estTotal > availMs ? (availMs / estTotal) : 1;
+    const convDelay = (i) => Math.max(24, Math.round(rawStep(i, baseConvert, floorConvert) * speedScale));
+    const fireDelay = (i) => Math.max(32, Math.round(rawStep(i, baseFire, floorFire) * speedScale));
 
     const candidates = [];
     for (let r = 0; r < CONFIG.grid.rows; r++) {
@@ -2745,24 +2815,36 @@ async function runEndBonusSequence(origMovesLeft) {
 
     const bonusRockets = [];
     for (let i = 0; i < Math.min(count, candidates.length); i++) {
-      if (state.endBonusSkipped || performance.now() >= deadline) return;
+      if (state.endBonusSkipped) return;
       const { r, c } = candidates[i];
       if (!state.board[r][c]) continue;
       state.board[r][c].booster = (i % 2 === 0) ? "lineH" : "lineV";
       bonusRockets.push({ r, c });
+      rocketsConverted++;
       state.movesLeft = Math.max(0, state.movesLeft - 1);
       elMovesVal.textContent = String(state.movesLeft);
-      AudioMgr.play("spawn", { rate: 1 + i * 0.06, vol: 0.72 });
-      spawnParticles(r, c, "#FFE07D", 7, true);
-      if (!(await sleepBonus(CONFIG.timing.endBonusConvertMs || 190, deadline))) return;
+      AudioMgr.play("spawn", { rate: Math.min(1.45, 1 + i * 0.045), vol: 0.72 });
+      spawnParticles(r, c, "#FFE07D", 6, true);
+      if (performance.now() < deadline - 220) {
+        if (!(await sleepBonus(convDelay(i), deadline))) return;
+      }
     }
 
-    if (!(await sleepBonus(160, deadline))) return;
+    if (performance.now() < deadline - 160) {
+      if (!(await sleepBonus(Math.min(120, Math.round(120 * speedScale)), deadline))) return;
+    }
 
     for (let i = 0; i < bonusRockets.length; i++) {
-      if (state.endBonusSkipped || performance.now() >= deadline) return;
+      if (state.endBonusSkipped) return;
       const pos = bonusRockets[i];
-      if (!state.board[pos.r][pos.c]) continue;
+      if (!state.board[pos.r][pos.c]) {
+        // Cell was already cleared by an earlier bonus rocket; still count it as fired visually via beam
+        const now = performance.now();
+        state.beams.push({ kind: (i % 2 === 0) ? "lineH" : "lineV", r: pos.r, c: pos.c, radius: CONFIG.bombRadius, t0: now, dur: 260 });
+        rocketsFired++;
+        if (performance.now() < deadline) await sleepBonus(Math.max(24, Math.round(fireDelay(i) * 0.6)), deadline);
+        continue;
+      }
       const { clearSet, effects } = expandBoosterClears(state.board, [pos], [], CONFIG.bombRadius);
       const cleared = [];
       for (const key of clearSet) {
@@ -2772,23 +2854,27 @@ async function runEndBonusSequence(origMovesLeft) {
           state.board[rr][cc] = null;
         }
       }
+      rocketsFired++;
       if (cleared.length) {
         const now = performance.now();
         playBoosterSoundsAndJuice(effects, i + 1);
         for (const ef of effects) {
-          state.beams.push({ kind: ef.kind, r: ef.r, c: ef.c, radius: ef.radius || CONFIG.bombRadius, t0: now, dur: 290 });
+          state.beams.push({ kind: ef.kind, r: ef.r, c: ef.c, radius: ef.radius || CONFIG.bombRadius, t0: now, dur: 260 });
         }
         for (const item of cleared) {
           const meta = tileMeta[item.tile.type];
-          spawnParticles(item.r, item.c, meta ? meta.particle : "#F5BE3F", 8, true);
+          spawnParticles(item.r, item.c, meta ? meta.particle : "#F5BE3F", 7, true);
         }
-        state.clearAnim = { items: cleared, spawned: [], t0: now, dur: 210 };
-        if (!(await sleepBonus(CONFIG.timing.endBonusFireGapMs || 260, deadline))) return;
+        state.clearAnim = { items: cleared, spawned: [], t0: now, dur: Math.min(180, fireDelay(i)) };
+        if (performance.now() < deadline) {
+          if (!(await sleepBonus(fireDelay(i), deadline))) return;
+        }
         state.clearAnim = null;
         applyGravityAndRefill(state.board, state.level.tileTypes, Math.random, new Set());
       }
     }
   } finally {
+    state.lastBonusStats = { origMoves: count, rocketsConverted, rocketsFired, durationMs: Math.round(performance.now() - tStart) };
     applyGravityAndRefill(state.board, state.level.tileTypes, Math.random, new Set());
     state.endBonusActive = false;
     state.endBonusSkipped = false;
