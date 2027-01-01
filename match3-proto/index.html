@@ -359,7 +359,7 @@ html, body {
 <body>
 <div id="app">
   <header class="topbar">
-    <span class="ver-badge" id="verBadge">v0.3.3</span>
+    <span class="ver-badge" id="verBadge">v0.3.4</span>
     <div class="top-actions">
       <button class="icon-btn" id="btnHowTo" aria-label="玩法教学">玩法</button>
       <button class="icon-btn" id="btnLevels" aria-label="选关">
@@ -470,7 +470,7 @@ html, body {
 <script>
 // ==================== 1. CONFIG & ASSETS ====================
 const CONFIG = {
-  "version": "v0.3.3",
+  "version": "v0.3.4",
   "storagePrefix": "match3-proto.",
   "tutorialKeyVersion": "tutSeen.v2",
   "grid": {
@@ -2078,20 +2078,17 @@ canvas.addEventListener("pointerdown", (e) => {
   try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
 
-canvas.addEventListener("pointermove", (e) => {
-  if (!state.dragStart || state.dragStart.swiped || state.ended || state.endBonusActive) return;
-  const dx = e.clientX - state.dragStart.x;
-  const dy = e.clientY - state.dragStart.y;
-  const thresh = Math.max(14, state.cellSize * 0.28);
-  if (Math.hypot(dx, dy) < thresh) return;
-
+function dispatchSwipeFromDrag(ds, clientX, clientY) {
+  const dx = clientX - ds.x;
+  const dy = clientY - ds.y;
+  const thresh = Math.max(12, state.cellSize * 0.22);
+  if (Math.hypot(dx, dy) < thresh) return false;
   let dr = 0, dc = 0;
-  if (Math.abs(dx) > Math.abs(dy)) dc = dx > 0 ? 1 : -1;
+  if (Math.abs(dx) >= Math.abs(dy)) dc = dx > 0 ? 1 : -1;
   else dr = dy > 0 ? 1 : -1;
-
-  const a = { r: state.dragStart.r, c: state.dragStart.c };
+  const a = { r: ds.r, c: ds.c };
   const b = { r: a.r + dr, c: a.c + dc };
-  state.dragStart.swiped = true;
+  ds.swiped = true;
   state.selected = null;
   if (b.r >= 0 && b.r < CONFIG.grid.rows && b.c >= 0 && b.c < CONFIG.grid.cols) {
     if (state.busy) {
@@ -2101,13 +2098,21 @@ canvas.addEventListener("pointermove", (e) => {
       attemptSwap(a, b);
     }
   }
+  return true;
+}
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!state.dragStart || state.dragStart.swiped || e.pointerId !== state.dragStart.pointerId || state.ended || state.endBonusActive) return;
+  dispatchSwipeFromDrag(state.dragStart, e.clientX, e.clientY);
 });
 
-canvas.addEventListener("pointerup", () => {
-  if (!state.dragStart) return;
+canvas.addEventListener("pointerup", (e) => {
+  if (!state.dragStart || e.pointerId !== state.dragStart.pointerId) return;
   const ds = state.dragStart;
   state.dragStart = null;
   if (ds.swiped || state.ended || state.endBonusActive) return;
+  // Catch fast flicks where pointerup crossed threshold without an intermediate pointermove
+  if (dispatchSwipeFromDrag(ds, e.clientX, e.clientY)) return;
   if (state.busy) {
     const cell = { r: ds.r, c: ds.c };
     if (state.selected && Math.abs(state.selected.r - cell.r) + Math.abs(state.selected.c - cell.c) === 1) {
