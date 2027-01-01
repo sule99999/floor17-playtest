@@ -30,8 +30,8 @@
 html, body {
   margin: 0; width: 100%; height: 100%;
   overflow: hidden; overscroll-behavior: none;
-  background-color: var(--bg);
-  background-size: cover;
+  background-color: #EFE2CC;
+  background-size: 100% auto;
   background-position: center top;
   background-repeat: no-repeat;
   color: var(--ink);
@@ -43,7 +43,7 @@ html, body {
   width: 100%; max-width: 440px; height: 100dvh; margin: 0 auto;
   display: flex; flex-direction: column;
   justify-content: flex-start;
-  padding: calc(4px + var(--safe-top)) 6px calc(6px + var(--safe-bottom));
+  padding: calc(4px + var(--safe-top)) 4px calc(6px + var(--safe-bottom));
   gap: 5px;
 }
 
@@ -78,19 +78,20 @@ html, body {
   position: relative;
   flex: 0 0 auto;
   display: flex; flex-direction: column; align-items: center;
-  margin-top: 26px;
+  margin-top: 66px;
 }
 .cat-peek-wrap {
   position: relative;
-  height: 62px;
+  height: 50px;
   width: 100%;
   display: flex; justify-content: center; align-items: flex-end;
+  padding-right: 26px;
   pointer-events: none;
   z-index: 6;
-  margin-bottom: -11px;
+  margin-bottom: -2px;
 }
 .cat-peek-img {
-  height: 74px;
+  height: 56px;
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 3px 5px rgba(86, 59, 40, 0.22));
@@ -235,16 +236,16 @@ html, body {
 /* Board Stage — tight under banner, no awkward 100px empty gap */
 .stage {
   flex: 1 1 auto; min-height: 0;
-  display: flex; align-items: flex-start; justify-content: center;
-  padding-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2px 0 4px;
   position: relative;
 }
 .board-shell {
   position: relative;
   background: linear-gradient(180deg, #FFF7E4 0%, #F9E6C4 100%);
   border: 3px solid #E2C08D;
-  border-radius: 22px;
-  padding: 6px;
+  border-radius: 20px;
+  padding: 4px;
   box-shadow: 0 6px 0 rgba(173, 130, 82, 0.28), 0 10px 22px rgba(96, 63, 30, 0.14);
 }
 #boardCanvas {
@@ -342,12 +343,11 @@ html, body {
 }
 
 @media (max-height: 700px) {
-  #app { gap: 4px; padding-top: calc(2px + var(--safe-top)); padding-bottom: calc(4px + var(--safe-bottom)); }
-  .topbar { padding: 2px 5px; }
-  .hud { padding: 5px 7px; }
-  .cat-peek-wrap { height: 46px; margin-bottom: -9px; }
-  .cat-peek-img { height: 58px; }
-  .hud-hero { margin-top: 16px; }
+  #app { gap: 3px; padding-top: calc(2px + var(--safe-top)); padding-bottom: calc(4px + var(--safe-bottom)); }
+  .topbar { padding: 1px 4px; min-height: 26px; }
+  .hud-hero { margin-top: 40px; }
+  .cat-peek-wrap { height: 40px; margin-bottom: -2px; padding-right: 22px; }
+  .cat-peek-img { height: 45px; }
   .hud { padding: 3px 6px; }
   .banner-slot { flex: 0 0 40px; height: 40px; }
   .goal-chip img { width: 28px; height: 28px; }
@@ -959,19 +959,27 @@ function findAllValidMoves(board) {
   return moves;
 }
 
-function pickWeightedTileType(tileTypes, counts, rng = Math.random, balanceStrength = 2.2) {
-  let totalW = 0;
-  const weights = tileTypes.map(t => {
-    const w = 1 / Math.pow((counts[t] || 0) + 2, balanceStrength);
-    totalW += w;
-    return w;
-  });
-  let roll = rng() * totalW;
-  for (let i = 0; i < tileTypes.length; i++) {
-    roll -= weights[i];
-    if (roll <= 0) return tileTypes[i];
+function pickWeightedTileType(tileTypes, counts, rng = Math.random, balanceStrength = 3.8) {
+  let minC = Infinity;
+  for (const t of tileTypes) {
+    const c = counts[t] || 0;
+    if (c < minC) minC = c;
   }
-  return tileTypes[tileTypes.length - 1];
+  // Strongly prefer under-represented types (within +1 of minCount) to prevent live board drift
+  const deficitPool = tileTypes.filter(t => (counts[t] || 0) <= minC + 1);
+  const activePool = deficitPool.length > 0 ? deficitPool : tileTypes;
+  const weights = activePool.map(t => {
+    const diff = (counts[t] || 0) - minC;
+    return 1 / Math.pow(1 + diff * 1.4, balanceStrength);
+  });
+  let total = 0;
+  for (const w of weights) total += w;
+  let roll = rng() * total;
+  for (let i = 0; i < activePool.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return activePool[i];
+  }
+  return activePool[activePool.length - 1];
 }
 
 function generateBoard(rows, cols, tileTypes, rng = Math.random) {
@@ -1476,14 +1484,15 @@ function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function formatBannerHtml(text) {
-  let html = escapeHtml(text);
-  for (const term of NOWRAP_TERMS) {
-    const esc = escapeHtml(term);
-    if (html.includes(esc)) {
-      html = html.split(esc).join('<span class="nw">' + esc + '</span>');
-    }
-  }
-  return html;
+  const esc = String(text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  // Split ONLY at meaning boundaries (| or after ！/，/：/；) so phrases NEVER break mid-clause
+  const parts = esc.includes("|")
+    ? esc.split("|").filter(Boolean)
+    : esc.split(/(?<=[！，：；])/).filter(Boolean);
+  return parts.map(p => `<span class="nw">${p}</span>`).join("");
 }
 
 function queueTip(key, text) {
@@ -1570,6 +1579,7 @@ const state = {
   busy: false,
   ended: false,
   selected: null,
+  queuedSwap: null,
   lastTapCell: null,
   lastTapTime: 0,
   dragStart: null,
@@ -1623,10 +1633,10 @@ function syncBannerSlot() {
   }
   if (state.tutStep !== null) {
     const texts = [
-      "第 1 步：把饭团和左边换一下！消掉 1 个 = 收集 1 份！",
-      "收进 3 份啦！第 2 步：往下换 4 连变出【火箭】！",
+      "第 1 步：|把饭团和左边换一下！|消掉 1 个 = 收集 1 份！",
+      "收进 3 份啦！|第 2 步：往下换 4 连，|变出【火箭】！",
       BOOSTER_TUT_COPY.rocket,
-      "学会啦！消掉的目标早点都会飞进目标栏，收齐就过关！",
+      "学会啦！|消掉的目标早点飞进目标栏，|收齐就过关！",
     ];
     elTutText.innerHTML = formatBannerHtml(texts[state.tutStep] || "");
     elBtnSkipTut.classList.toggle("hidden", state.tutStep >= 2);
@@ -1724,18 +1734,18 @@ function updateGoalChip(tileType, delta = 1) {
 
 // ==================== 9. TUTORIALS (L1 + Boosters + All 6 Booster Combos) ====================
 const BOOSTER_TUT_COPY = {
-  rocket: "火箭：能清掉一整排！把它和旁边换一下（或点两下）！",
-  bomb:   "炸弹：能炸掉周围 3×3 一大片！把它和旁边换一下（或点两下）！",
-  color:  "彩虹球：能清掉全盘同一种食材！把它和旁边的食材换一下！",
+  rocket: "火箭能清掉一整排！|和旁边换一下|（或点两下）！",
+  bomb:   "炸弹能炸 3×3 一大片！|和旁边换一下|（或点两下）！",
+  color:  "彩虹球清光同种早点！|和旁边早点换一下！",
 };
 
 const COMBO_TUT_COPY = {
-  rr: "双火箭组合：互换同时炸掉一整行和一整列！把它们换一下！",
-  rb: "火箭配炸弹：互换横竖各炸 3 整排！把它们换一下！",
-  bb: "双炸弹组合：互换触发超大 5×5 大爆炸！把它们换一下！",
-  cr: "彩虹球配火箭：同种食材全变火箭齐射！把它们换一下！",
-  cb: "彩虹球配炸弹：同种食材全变炸弹连爆！把它们换一下！",
-  cc: "双彩虹球组合：一口气清光整个棋盘！把它们换一下！",
+  rr: "双火箭合体！|互换炸掉一整行和一整列！",
+  rb: "火箭配炸弹！|互换横竖各炸 3 整排！",
+  bb: "双炸弹合体！|互换触发超大 5×5 爆炸！",
+  cr: "彩虹球配火箭！|同种早点全变火箭齐射！",
+  cb: "彩虹球配炸弹！|同种早点全变炸弹连爆！",
+  cc: "双彩虹球合体！|一口气清光整个棋盘！",
 };
 
 function boosterToKind(b) {
@@ -1885,6 +1895,7 @@ function startLevel(idx, forceTutorial = false) {
   state.busy = false;
   state.ended = false;
   state.selected = null;
+  state.queuedSwap = null;
   state.dragStart = null;
   state.swapAnim = null;
   state.clearAnim = null;
@@ -1932,11 +1943,11 @@ function startLevel(idx, forceTutorial = false) {
 // ==================== 10. CANVAS SIZING (Fills width & height cleanly) ====================
 function resizeCanvas() {
   const rect = elStage.getBoundingClientRect();
-  const availW = Math.max(200, rect.width - 10);
-  const availH = Math.max(220, rect.height - 10);
+  const availW = Math.max(200, rect.width - 8);
+  const availH = Math.max(220, rect.height - 8);
   const cellW = Math.floor(availW / CONFIG.grid.cols);
   const cellH = Math.floor(availH / CONFIG.grid.rows);
-  const cell = Math.max(36, Math.min(64, cellW, cellH));
+  const cell = Math.max(36, Math.min(72, cellW, cellH));
   state.cellSize = cell;
   const w = cell * CONFIG.grid.cols;
   const h = cell * CONFIG.grid.rows;
@@ -2037,7 +2048,7 @@ function isMoveAllowedByGuide(a, b) {
 
 canvas.addEventListener("pointerdown", (e) => {
   AudioMgr.unlock();
-  if (state.busy || state.ended) return;
+  if (state.ended || state.endBonusActive) return;
   const cell = pointerToCell(e.clientX, e.clientY);
   if (!cell) return;
   state.lastActionAt = performance.now();
@@ -2051,7 +2062,7 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 
 canvas.addEventListener("pointermove", (e) => {
-  if (!state.dragStart || state.dragStart.swiped || state.busy || state.ended) return;
+  if (!state.dragStart || state.dragStart.swiped || state.ended || state.endBonusActive) return;
   const dx = e.clientX - state.dragStart.x;
   const dy = e.clientY - state.dragStart.y;
   const thresh = Math.max(14, state.cellSize * 0.28);
@@ -2066,7 +2077,12 @@ canvas.addEventListener("pointermove", (e) => {
   state.dragStart.swiped = true;
   state.selected = null;
   if (b.r >= 0 && b.r < CONFIG.grid.rows && b.c >= 0 && b.c < CONFIG.grid.cols) {
-    attemptSwap(a, b);
+    if (state.busy) {
+      state.queuedSwap = { a, b };
+      AudioMgr.play("select", { vol: 0.45 });
+    } else {
+      attemptSwap(a, b);
+    }
   }
 });
 
@@ -2074,7 +2090,18 @@ canvas.addEventListener("pointerup", () => {
   if (!state.dragStart) return;
   const ds = state.dragStart;
   state.dragStart = null;
-  if (ds.swiped || state.busy || state.ended) return;
+  if (ds.swiped || state.ended || state.endBonusActive) return;
+  if (state.busy) {
+    const cell = { r: ds.r, c: ds.c };
+    if (state.selected && Math.abs(state.selected.r - cell.r) + Math.abs(state.selected.c - cell.c) === 1) {
+      state.queuedSwap = { a: { ...state.selected }, b: cell };
+      state.selected = null;
+      AudioMgr.play("select", { vol: 0.45 });
+    } else {
+      state.selected = cell;
+    }
+    return;
+  }
 
   const cell = { r: ds.r, c: ds.c };
   const now = performance.now();
@@ -2406,6 +2433,9 @@ async function finishTurn() {
 
     // Gardenscapes-style leftover moves -> rockets end bonus!
     await runEndBonusSequence(origMoves);
+    // Keep top bar consistent with result modal
+    state.movesLeft = origMoves;
+    elMovesVal.textContent = String(origMoves);
     state.busy = false;
     AudioMgr.play("win");
     showResultModal(true, stars, origMoves);
@@ -2435,6 +2465,13 @@ async function finishTurn() {
 
   state.lastActionAt = performance.now();
   state.busy = false;
+  if (state.queuedSwap && !state.ended) {
+    const q = state.queuedSwap;
+    state.queuedSwap = null;
+    if (state.board[q.a.r]?.[q.a.c] && state.board[q.b.r]?.[q.b.c]) {
+      attemptSwap(q.a, q.b);
+    }
+  }
 }
 
 async function performAutoReshuffle() {
@@ -2462,7 +2499,9 @@ function showResultModal(won, stars, origMovesLeft = 0) {
       .map(i => starSvg(i <= stars, "star-svg " + (i <= stars ? "star-hidden" : "")))
       .join("");
     elResultStars.classList.remove("hidden");
-    elResultSub.textContent = `剩余 ${origMovesLeft} 步 · 食材全部备齐啦！`;
+    elResultSub.textContent = origMovesLeft > 0
+      ? `剩余 ${origMovesLeft} 步 · 剩余步数变成了奖励火箭！`
+      : "食材全部备齐啦！";
     const hasNext = state.levelIdx + 1 < CONFIG.levels.length;
     elBtnResultPrimary.textContent = hasNext ? "下一关" : "再玩一局";
     elBtnResultPrimary.onclick = () => startLevel(hasNext ? state.levelIdx + 1 : 0);
@@ -2703,18 +2742,19 @@ function drawTileAt(ctx, tile, x, y, cs, scaleX = 1, scaleY = 1, alpha = 1, now 
 
 function drawHandPointer(ctx, tileCenterX, tileCenterY, boardW, boardH, cs) {
   const sz = Math.min(40, Math.round(cs * 0.84));
-  // Flip vertically when near the bottom row so the hand points DOWN from above and never clips or covers the tile
   const nearBottom = tileCenterY + sz + cs * 0.25 > boardH;
   const nearRight = tileCenterX + sz + cs * 0.15 > boardW;
 
-  const offX = nearRight ? -cs * 0.26 : cs * 0.26;
-  const offY = nearBottom ? -cs * 0.28 : cs * 0.28;
-  const tipX = Math.max(8, Math.min(boardW - 8, tileCenterX + offX));
-  const tipY = Math.max(8, Math.min(boardH - 8, tileCenterY + offY));
+  // Never invert upside-down on the bottom row: point naturally from the side/diagonal!
+  const offX = nearRight ? -cs * 0.28 : cs * 0.28;
+  const offY = nearBottom ? -cs * 0.04 : cs * 0.24;
+  const tipX = Math.max(10, Math.min(boardW - 10, tileCenterX + offX));
+  const tipY = Math.max(10, Math.min(boardH - 10, tileCenterY + offY));
 
   ctx.save();
   ctx.translate(tipX, tipY);
-  ctx.scale(nearRight ? -1 : 1, nearBottom ? -1 : 1);
+  if (nearRight) ctx.scale(-1, 1);
+  if (nearBottom) ctx.rotate(-0.48);
   const img = spriteImages.hand;
   if (img && img.complete && img.naturalWidth > 0) {
     ctx.drawImage(img, -sz * 0.22, -sz * 0.08, sz, sz);
@@ -2814,6 +2854,17 @@ function render(now) {
         scY = 1 - 0.13 * s;
       }
 
+  if (state.queuedSwap) {
+    const pulse = 0.55 + 0.35 * Math.sin(now / 110);
+    ctx.save();
+    ctx.strokeStyle = `rgba(224, 146, 72, ${pulse.toFixed(2)})`;
+    ctx.lineWidth = 3;
+    for (const p of [state.queuedSwap.a, state.queuedSwap.b]) {
+      roundRectPath(ctx, p.c * cs + 3, p.r * cs + 3, cs - 6, cs - 6, 11);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
       if (state.selected && state.selected.r === r && state.selected.c === c) {
         const b = 1.08 + Math.sin(now * 0.011) * 0.035;
         scX = scY = b;
