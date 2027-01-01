@@ -1,4 +1,4 @@
-# Credits — 喵喵饭团铺 · 三消小样 (v0.3.0)
+# Credits — 喵喵饭团铺 · 三消小样 (v0.3.1)
 
 ## Visual Art (v0.3.0 Soft Pastel Cartoon + Storybook Watercolour Reskin)
 - Style references: `AC-hybrid-approved.jpg`, `AC-hybrid-v2-foods-approved.jpg`, and `C-storybook.jpg` (project design direction approved by Le Su).
@@ -22,3 +22,8 @@ All 13 sound effects are sourced from **Kenney** (https://kenney.nl/assets) unde
 - `star`: `jingles_PIZZI10.ogg` — Kenney Music Jingles (CC0)
 - `win`: `jingles_PIZZI16.ogg` — Kenney Music Jingles (CC0)
 - `fail`: `jingles_PIZZI07.ogg` — Kenney Music Jingles (CC0)
+
+
+## v0.3.1 Art Updates
+- Redrawn soft-pastel cartoon boosters (`rocket`, `bomb`, `rainbow`) with warm pastel colors and kawaii faces to match the food master sprites.
+- Expanded top breakfast-stall street watercolour scenery (`bgScene.webp`: lanterns, wooden eaves, striped awning, bunting flags).
