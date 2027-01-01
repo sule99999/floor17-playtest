@@ -27,3 +27,4 @@ All 13 sound effects are sourced from **Kenney** (https://kenney.nl/assets) unde
 ## v0.3.1 Art Updates
 - Redrawn soft-pastel cartoon boosters (`rocket`, `bomb`, `rainbow`) with warm pastel colors and kawaii faces to match the food master sprites.
 - Expanded top breakfast-stall street watercolour scenery (`bgScene.webp`: lanterns, wooden eaves, striped awning, bunting flags).
+- 5th Breakfast Dish Master Sprite: 肉包子 (`baozi`), plus peeking orange tabby cat (`catPeek`) and `早餐档` breakfast-street watercolour background matching `AC-hybrid-v2-foods-approved.jpg`.
