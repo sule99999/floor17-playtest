@@ -359,7 +359,7 @@ html, body {
 <body>
 <div id="app">
   <header class="topbar">
-    <span class="ver-badge" id="verBadge">v0.3.4</span>
+    <span class="ver-badge" id="verBadge">v0.3.5</span>
     <div class="top-actions">
       <button class="icon-btn" id="btnHowTo" aria-label="玩法教学">玩法</button>
       <button class="icon-btn" id="btnLevels" aria-label="选关">
@@ -470,7 +470,7 @@ html, body {
 <script>
 // ==================== 1. CONFIG & ASSETS ====================
 const CONFIG = {
-  "version": "v0.3.4",
+  "version": "v0.3.5",
   "storagePrefix": "match3-proto.",
   "tutorialKeyVersion": "tutSeen.v2",
   "grid": {
@@ -481,7 +481,7 @@ const CONFIG = {
   "spawn": {
     "balanceStrength": 2.2,
     "maxInitialSpread": 3,
-    "antiCascadeRate": 0.88
+    "antiCascadeRate": 0.94
   },
   "tiles": [
     {
@@ -1481,13 +1481,13 @@ const NOWRAP_TERMS = [
   "3×3", "5×5", "（或点两下）！", "换一下！", "合体技哦！", "收进 3 份啦！", "收集 1 份！", "消掉 1 个", "4 连", "3 个", "1 份",
 ];
 function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s).replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">");
 }
 function formatBannerHtml(text) {
   const esc = String(text || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">");
   // Split ONLY at meaning boundaries (| or after ！/，/：/；) so phrases NEVER break mid-clause
   const parts = esc.includes("|")
     ? esc.split("|").filter(Boolean)
@@ -2316,7 +2316,7 @@ function playBoosterSoundsAndJuice(effects, cIdx) {
 }
 
 async function playClearAndCascade(stepRes, combo, isBonus = false, bonusDeadline = Infinity) {
-  const maxSteps = isBonus ? (CONFIG.timing.endBonusMaxCascadeSteps || 2) : 30;
+  const maxSteps = isBonus ? (CONFIG.timing.endBonusMaxCascadeSteps || 2) : (state.level.id <= 2 ? 6 : 10);
   const myRun = state.runId;
   let current = stepRes;
   let cIdx = combo;
@@ -2325,6 +2325,7 @@ async function playClearAndCascade(stepRes, combo, isBonus = false, bonusDeadlin
   while (current && safety++ < maxSteps) {
     if (isBonus && (state.endBonusSkipped || performance.now() >= bonusDeadline)) return;
     if (myRun !== state.runId) return;
+    state.busySince = performance.now();
     // Distinct pleasant sounds + pitch rises with cascade depth!
     const rate = Math.min(1.55, 1 + (cIdx - 1) * 0.09);
     if (current.effects.length > 0) {
@@ -2380,7 +2381,7 @@ async function playClearAndCascade(stepRes, combo, isBonus = false, bonusDeadlin
         showCallout("4 连！做出火箭！", 950);
       } else if (cIdx >= 2) {
         const entry = CONFIG.comboCallouts.find(x => cIdx >= x.minCombo);
-        if (entry) showCallout(`${cIdx} 连消 · ${entry.text}`, 900);
+        if (entry) showCallout(cIdx >= 5 ? entry.text : `${cIdx} 连消 · ${entry.text}`, 900);
       }
     }
 
@@ -2403,6 +2404,7 @@ async function playClearAndCascade(stepRes, combo, isBonus = false, bonusDeadlin
 
     await sleep(CONFIG.timing.cascadePauseMs);
     cIdx++;
+    if (safety >= maxSteps) { current = null; break; }
     current = resolveStep(state.board, null, CONFIG.bombRadius);
   }
 }
@@ -2485,6 +2487,9 @@ async function finishTurn() {
   // Check Win
   if (state.goals.every(g => g.left <= 0)) {
     state.ended = true;
+    state.tutStep = null;
+    state.boosterTut = null;
+    state.comboTut = null;
     const origMoves = state.movesLeft;
     const stars = calcStars(origMoves, state.level.moves, CONFIG);
     const prev = progress.stars[state.level.id] || 0;
